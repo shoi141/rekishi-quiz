@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>歴史人物クイズ</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+body{background:#f5f3ff;}
+.rika-root{min-height:100vh;background:#f5f3ff;padding:12px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.select-grid{display:flex;flex-direction:column;gap:8px;}
+.select-btn{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;text-align:left;font-family:inherit;}
+.select-btn.show-correct{background:#d1fae5;border-color:#10b981;color:#065f46;}
+.select-btn.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b;opacity:0.7;}
+.explanation-card{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:13px;color:#78350f;line-height:1.9;}
+.diff-btn-row{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.diff-card-btn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;cursor:pointer;text-align:left;border:2px solid transparent;font-family:inherit;background:#f9fafb;}
+.diff-card-btn .diff-name{font-weight:900;font-size:15px;}
+.diff-card-btn .diff-desc{font-size:11px;color:#6b7280;margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function randomStars(n){return Array.from({length:n},()=>["⭐","🌟","✨"][randInt(0,2)]).join(" ");}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const REKISHI_BANK = [
+  // 縄文・弥生・古墳
+  ["邪馬台国の女王で、魏に使いを送ったのは誰？","卑弥呼",["神功皇后","推古天皇","持統天皇"],"3世紀ごろ、邪馬台国の女王・卑弥呼は魏（中国）に使いを送り「親魏倭王」の称号をもらった。"],
+  ["古墳時代に日本を統一した政権の名前は？","ヤマト王権",["聖徳太子","藤原鎌足","天智天皇"],"4〜6世紀、大和政権（ヤマト王権）が列島を統一。各地に古墳がつくられた。"],
+  // 飛鳥時代
+  ["十七条憲法・冠位十二階を定めたのは誰？","聖徳太子",["中大兄皇子","藤原鎌足","天武天皇"],"聖徳太子（厩戸王）は推古天皇の摂政として十七条憲法・冠位十二階を制定し、仏教を広めた。"],
+  ["大化の改新（645年）で蘇我氏を倒したのは誰？","中大兄皇子と藤原鎌足",["聖徳太子と小野妹子","天武天皇と持統天皇","桓武天皇と菅原道真"],"645年、中大兄皇子（のちの天智天皇）と中臣鎌足（のちの藤原鎌足）が蘇我入鹿を倒した。"],
+  // 奈良時代
+  ["奈良時代に東大寺の大仏をつくらせた天皇は？","聖武天皇",["天智天皇","桓武天皇","嵯峨天皇"],"聖武天皇は仏教の力で国を守ろうと、奈良に東大寺と大仏（752年）をつくらせた。"],
+  ["「古事記」「日本書紀」がつくられた時代はいつ？","奈良時代",["飛鳥時代","平安時代","鎌倉時代"],"712年に「古事記」、720年に「日本書紀」が完成。日本最古の歴史書。"],
+  // 平安時代
+  ["平安時代に摂関政治の全盛期を築いた人物は？","藤原道長",["藤原頼通","平清盛","源頼朝"],"藤原道長は「この世をば わが世とぞ思う…」と詠み、娘を天皇の后にして権力を握った。"],
+  ["源氏物語を書いた人物は？","紫式部",["清少納言","小野小町","和泉式部"],"紫式部は平安時代中期に「源氏物語」を著した。世界最古の長編小説ともいわれる。"],
+  ["「枕草子」を書いた人物は？","清少納言",["紫式部","小野小町","和泉式部"],"清少納言は一条天皇の中宮・定子に仕え「枕草子」を著した。「春はあけぼの…」で有名。"],
+  ["武士として初めて太政大臣になったのは誰？","平清盛",["源頼朝","平将門","足利尊氏"],"平清盛は1167年に武士として初めて太政大臣に就任。平氏政権を確立した。"],
+  // 鎌倉時代
+  ["鎌倉幕府を開いた人物は？","源頼朝",["源義経","源義仲","北条時政"],"源頼朝は1185年（または1192年）に鎌倉幕府を開き、初代将軍になった。"],
+  ["元寇（蒙古襲来）のとき幕府を率いた執権は？","北条時宗",["北条義時","北条泰時","北条高時"],"1274年・1281年の元寇（文永の役・弘安の役）のとき、執権・北条時宗が幕府を指揮した。"],
+  // 室町時代
+  ["室町幕府を開いた人物は？","足利尊氏",["足利義満","足利義政","後醍醐天皇"],"足利尊氏は1338年に京都に室町幕府を開き、初代将軍になった。"],
+  ["金閣を建て、日明貿易（勘合貿易）を始めたのは誰？","足利義満",["足利尊氏","足利義政","織田信長"],"足利義満は3代将軍。京都北山に金閣を建て、明との勘合貿易を行った。"],
+  ["銀閣を建て、東山文化を発展させた将軍は？","足利義政",["足利義満","足利義輝","足利義昭"],"8代将軍・足利義政は京都東山に銀閣を建て、能・茶道・花道などの東山文化を育てた。"],
+  // 安土桃山時代
+  ["全国統一を目指し、長篠の戦いで武田氏を破ったのは？","織田信長",["豊臣秀吉","徳川家康","明智光秀"],"織田信長は1575年の長篠の戦いで鉄砲を使い武田勝頼を破った。本能寺の変で斃れた。"],
+  ["刀狩り・太閤検地を行い、全国統一を達成したのは？","豊臣秀吉",["織田信長","徳川家康","明智光秀"],"豊臣秀吉は農民から刀を取り上げる刀狩りと、土地を測量する太閤検地で支配を固めた。"],
+  ["関ヶ原の戦い（1600年）で勝利し、江戸幕府を開いたのは？","徳川家康",["豊臣秀吉","豊臣秀頼","石田三成"],"徳川家康は1600年の関ヶ原の戦いで石田三成らを破り、1603年に江戸幕府を開いた。"],
+  // 江戸時代
+  ["「天下の台所」大阪を中心に、元禄文化を代表する人物は？","松尾芭蕉・近松門左衛門",["葛飾北斎・歌川広重","本居宣長・杉田玄白","伊能忠敬・シーボルト"],"元禄文化（17c末〜18c初）：松尾芭蕉（俳諧）、近松門左衛門（人形浄瑠璃）が活躍。"],
+  ["「東海道五十三次」で有名な江戸時代の浮世絵師は？","歌川広重",["葛飾北斎","喜多川歌麿","東洲斎写楽"],"歌川広重は江戸時代後期の浮世絵師。「東海道五十三次」で名所の風景を描いた。"],
+  ["「富嶽三十六景」で有名な浮世絵師は？","葛飾北斎",["歌川広重","喜多川歌麿","菱川師宣"],"葛飾北斎は「富嶽三十六景」で富士山を36の角度から描き、海外にも大きな影響を与えた。"],
+  ["「解体新書」を出版し、蘭学を広めた人物は？","杉田玄白",["本居宣長","平賀源内","伊能忠敬"],"杉田玄白は前野良沢とともにオランダ語の解剖書を翻訳し「解体新書」（1774年）を出版。"],
+  ["日本全国を測量して日本地図をつくったのは？","伊能忠敬",["シーボルト","杉田玄白","水野忠邦"],"伊能忠敬は55歳から17年かけて日本全国を測量し、正確な日本地図をつくった（1821年完成）。"],
+  ["日米和親条約（1854年）を結んだ幕府の大老は？","井伊直弼",["水野忠邦","田沼意次","老中松平定信"],"井伊直弼は日米修好通商条約を結び安政の大獄を起こしたが、1860年に桜田門外の変で暗殺された。"],
+  // 明治時代
+  ["「学問のすゝめ」を著し、慶應義塾を創設した人物は？","福沢諭吉",["大隈重信","板垣退助","伊藤博文"],"福沢諭吉は「天は人の上に人をつくらず…」で始まる「学問のすゝめ」を著し、一万円札の人物。"],
+  ["日本初の内閣総理大臣になった人物は？","伊藤博文",["大久保利通","木戸孝允","西郷隆盛"],"伊藤博文は1885年に初代内閣総理大臣に就任。大日本帝国憲法（1889年）の制定にも尽力。"],
+  ["明治時代に自由民権運動を指導した人物は？","板垣退助",["大隈重信","伊藤博文","福沢諭吉"],"板垣退助は1874年に民撰議院設立の建白書を提出し自由民権運動を指導。自由党を結成。"],
+  ["ノーベル賞受賞者・北里柴三郎が発見したことは？","破傷風菌の純粋培養・血清療法",["ペスト菌の発見","結核菌の発見","コレラ菌の発見"],"北里柴三郎は破傷風菌の純粋培養と血清療法を開発。ペスト菌も発見した細菌学の父。"],
+  // 大正〜昭和
+  ["「吾輩は猫である」「坊っちゃん」を書いた作家は？","夏目漱石",["森鴎外","樋口一葉","芥川龍之介"],"夏目漱石は「吾輩は猫である」「坊っちゃん」「こころ」などを著した明治の文豪。千円札の人物。"],
+  ["1931年の満州事変で満州に進出した事件と関わりのある人物は？","石原莞爾",["東条英機","山本五十六","乃木希典"],"関東軍参謀・石原莞爾らが満州鉄道爆破事件（柳条湖事件）を起こし満州事変が始まった。"],
+];
+
+</script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const STORAGE_KEY = "rekishi_best";
+const QUIZ_KEY = "rv_rekishi";
+const Q_OPTIONS = [5, 10, 15, 20];
+const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
+
+const BANKS = {
+  mix:    { bank: REKISHI_BANK,           color:"#7c3aed", title:"歴史人物" },
+  kodai:  { bank: REKISHI_BANK.slice(0,8), color:"#b45309", title:"古代（縄文〜平安）" },
+  chukei: { bank: REKISHI_BANK.slice(8,15),color:"#059669", title:"中世（鎌倉〜室町）" },
+  kinsei: { bank: REKISHI_BANK.slice(15,21),color:"#dc2626",title:"近世（安土桃山〜江戸）" },
+  kindai: { bank: REKISHI_BANK.slice(21), color:"#0891b2", title:"近代（明治〜昭和）" },
+};
+
+function pickProblems(diff, total) {
+  let pool = [];
+  const targets = diff === "mix" ? Object.values(BANKS) : [BANKS[diff]];
+  targets.forEach(({ bank, color, title }) => {
+    bank.forEach(([q, ans, wrongs, exp]) => {
+      const opts = shuffle([ans, ...wrongs.slice(0, 3)]);
+      pool.push({ color, title, question: q, options: opts, answer: opts.indexOf(ans),
+        explanation: `【正解】${ans}
+${exp}` });
+    });
+  });
+  const shuffled = shuffle(pool);
+  const result = []; const used = new Set();
+  while (result.length < total) {
+    const idx = Math.floor(Math.random() * shuffled.length);
+    if (!used.has(idx) || shuffled.length < total) { used.add(idx); result.push({...shuffled[idx]}); }
+  }
+  return result;
+}
+
+function SelectAnswer({ problem, checked, userAnswer, onAnswer }) {
+  return (
+    <div className="select-grid">
+      {problem.options.map((opt, i) => {
+        let cls = "select-btn";
+        if (checked) {
+          if (i === problem.answer) cls += " show-correct";
+          else if (i === userAnswer) cls += " wrong";
+        }
+        return (
+          <button key={i} className={cls} onClick={() => !checked && onAnswer(i)}>
+            <span style={{color:"#6b7280",marginRight:"8px",fontWeight:"normal"}}>{"①②③④"[i]}</span>
+            {opt}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function App() {
+  const [mode,setMode] = useState("setup");
+  const [reviewBank,setReviewBank] = useState([]);
+  const [diff,setDiff] = useState("mix");
+  const [totalQ,setTotalQ] = useState(10);
+  const [problems,setProblems] = useState([]);
+  const [current,setCurrent] = useState(0);
+  const [score,setScore] = useState(0);
+  const [streak,setStreak] = useState(0);
+  const [best,setBest] = useState(0);
+  const [checked,setChecked] = useState(false);
+  const [userAnswer,setUserAnswer] = useState(null);
+  const [celeb,setCeleb] = useState(false);
+  const [isCorrect,setIsCorrect] = useState(false);
+
+  useEffect(() => {
+    try { const s=localStorage.getItem(STORAGE_KEY); if(s) setBest(parseInt(s)||0); } catch(_) {}
+    setReviewBank(JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]'));
+  }, []);
+  const saveBest = v => { try { localStorage.setItem(STORAGE_KEY,String(v)); } catch(_) {} };
+
+  const startReview = () => {
+    const bank = JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]');
+    setReviewBank(bank);
+    if (bank.length === 0) { setMode("setup"); return; }
+    const reshuffled = bank.map(p => {
+      const c=p.options[p.answer]; const opts=shuffle([...p.options]);
+      return {...p, options:opts, answer:opts.indexOf(c)};
+    });
+    setProblems(reshuffled); setCurrent(0); setScore(0); setStreak(0);
+    setChecked(false); setUserAnswer(null); setCeleb(false); setMode("review");
+  };
+
+  const startQuiz = () => {
+    setProblems(pickProblems(diff, totalQ)); setCurrent(0); setScore(0); setStreak(0);
+    setChecked(false); setUserAnswer(null); setCeleb(false); setMode("quiz");
+  };
+
+  const problem = problems[current] || null;
+
+  const handleAnswer = ans => {
+    if (checked) return;
+    setUserAnswer(ans); setChecked(true);
+    const ok = ans === problem.answer;
+    setIsCorrect(ok);
+    if (ok) {
+      setScore(s=>s+1); const ns=streak+1; setStreak(ns);
+      if(ns>best){setBest(ns);saveBest(ns);}
+      setCeleb(true); setTimeout(()=>setCeleb(false),1800);
+      try{const b=JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]');const id=problem.title+'|'+problem.question;const i=b.findIndex(x=>x._id===id);if(i>=0){b[i].ok=(b[i].ok||0)+1;if(b[i].ok>=5)b.splice(i,1);localStorage.setItem(QUIZ_KEY,JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    } else {
+      setStreak(0);
+      try{const b=JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]');const id=problem.title+'|'+problem.question;if(!b.find(x=>x._id===id)){const s={...problem,_id:id,ok:0};b.push(s);localStorage.setItem(QUIZ_KEY,JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }
+  };
+
+  const nextQuestion = () => {
+    const _end = current+1 >= problems.length;
+    if (_end && mode==="review") {
+      const b=JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]');
+      setReviewBank([...b]);
+      if(b.length>0){startReview();}else{setMode("graduated");}
+      return;
+    }
+    if (_end) { setMode("result"); return; }
+    setCurrent(c=>c+1); setChecked(false); setUserAnswer(null); setCeleb(false);
+  };
+
+  const progress = problem ? (current/problems.length)*100 : 0;
+  const DIFF_OPTIONS = [{key:"mix",emoji:"⭐",name:"ミックス（全時代）",desc:"縄文〜昭和まで全時代から出題"},{key:"kodai",emoji:"🏛️",name:"古代（縄文〜平安）",desc:"卑弥呼・聖徳太子・藤原道長など"},{key:"chukei",emoji:"⚔️",name:"中世（鎌倉〜室町）",desc:"源頼朝・北条時宗・足利氏など"},{key:"kinsei",emoji:"🏯",name:"近世（安土〜江戸）",desc:"信長・秀吉・家康・江戸の人物"},{key:"kindai",emoji:"🎌",name:"近代（明治〜昭和）",desc:"福沢諭吉・伊藤博文・夏目漱石など"}];
+
+  if (mode === "graduated") return (
+    <div className="setup-wrap" style={{background: "#f5f3ff"}}>
+      <div className="setup-card">
+        <div className="setup-emoji">🎓</div>
+        <h2 className="setup-title" style={{color:"#4c1d95"}}>復習バンク卒業！</h2>
+        <p style={{fontSize:"14px",color:"#7c3aed",marginBottom:"16px",fontWeight:"bold"}}>すべての問題を5回正解！</p>
+        <div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button>
+      </div>
+    </div>
+  );
+
+  if (mode === "setup") return (
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+      <div className="setup-card">
+        <div style={{textAlign:"center",marginBottom:"12px",fontSize:"12px"}}>
+          <a href="https://shoi141.github.io/rekishi-quiz/" style={{color:"#adb5bd",textDecoration:"none"}}>← 歴史トップ</a>
+          {"　|　"}
+          <a href="https://shoi141.github.io/quiz-portal/" style={{color:"#adb5bd",textDecoration:"none"}}>🏠 教科トップ</a>
+        </div>
+        <div className="setup-emoji">📜</div>
+        <h1 className="setup-title" style={{color:"#4c1d95"}}>歴史人物クイズ</h1>
+        <p className="setup-sub">中学入試に出る歴史の人物を覚えよう！</p>
+        <div style={{marginBottom:"16px"}}>
+          <button onClick={()=>{if(reviewBank.length>0)startReview();}}
+            style={{width:"100%",padding:"14px 16px",borderRadius:"14px",
+              cursor:reviewBank.length>0?"pointer":"default",
+              border:reviewBank.length>0?"2px solid #ef4444":"2px solid #e5e7eb",
+              background:reviewBank.length>0?"#fef2f2":"#f9fafb",
+              display:"flex",alignItems:"center",justifyContent:"space-between",
+              fontFamily:"inherit",opacity:reviewBank.length===0?0.45:1}}>
+            <div style={{textAlign:"left"}}>
+              <div style={{fontWeight:"900",fontSize:"15px",color:reviewBank.length>0?"#b91c1c":"#374151"}}>📚 復習モード</div>
+              {reviewBank.length>0&&<div style={{fontSize:"11px",color:"#ef4444",marginTop:"2px"}}>タップして今すぐ開始！</div>}
+            </div>
+            <span style={{background:reviewBank.length>0?"#ef4444":"#d1d5db",color:"#fff",borderRadius:"99px",padding:"4px 12px",fontSize:"13px",fontWeight:"bold"}}>
+              {reviewBank.length>0?reviewBank.length+"問":"なし"}
+            </span>
+          </button>
+          {reviewBank.length===0&&<div style={{fontSize:"11px",color:"#9ca3af",textAlign:"center",marginTop:"4px"}}>間違えた問題が溜まるとここで復習できます</div>}
+        </div>
+        {best>0&&<div className="best-badge" style={{background:"#ede9fe",border:"1.5px solid #7c3aed",color:"#4c1d95"}}>🏆 最高連続記録：<strong>{best}問</strong></div>}
+        <div className="qcount-section">分野を選ぶ</div>
+        <div className="diff-btn-row">
+          {DIFF_OPTIONS.map(d=>(
+            <button key={d.key} className="diff-card-btn"
+              style={{background:diff===d.key?"#ede9fe"  :"#f9fafb",
+                      border:diff===d.key?"2px solid #7c3aed":"2px solid #e5e7eb",
+                      boxShadow:diff===d.key?"0 3px 0 #7c3aed":"none"}}
+              onClick={()=>setDiff(d.key)}>
+              <span style={{fontSize:"22px"}}>{d.emoji}</span>
+              <div>
+                <div className="diff-name" style={{color:diff===d.key?"#4c1d95"  :"#1f2937"}}>{d.name}</div>
+                <div className="diff-desc">{d.desc}</div>
+              </div>
+              {diff===d.key&&<span style={{marginLeft:"auto",fontSize:"18px"}}>✅</span>}
+            </button>
+          ))}
+        </div>
+        <div className="qcount-section">何問やる？</div>
+        <div className="qcount-grid">
+          {Q_OPTIONS.map(n=>(
+            <button key={n} className="qcount-btn"
+              style={{border:totalQ===n?"2px solid #7c3aed":"2px solid #dee2e6",
+                      background:totalQ===n?"#7c3aed"  :"#f8f9fa",
+                      color:totalQ===n?"#fff":"#495057",
+                      boxShadow:totalQ===n?"0 3px 0 #4c1d95":"none"}}
+              onClick={()=>setTotalQ(n)}>{n}問</button>
+          ))}
+        </div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>スタート！ 🚀</button>
+      </div>
+    </div>
+  );
+
+  if (mode === "result") {
+    const pct = Math.round((score/problems.length)*100);
+    return (
+      <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+        <div className="setup-card">
+          <div className="setup-emoji">{pct===100?"🏆":pct>=70?"🎉":"💪"}</div>
+          <h2 className="setup-title" style={{color:"#4c1d95"}}>おわり！</h2>
+          <p className="result-score">{problems.length}問中 <span className="result-big" style={{color:"#7c3aed"}}>{score}</span> 問正解</p>
+          <div className="pct-bar-bg" style={{background:"#ede9fe"}}><div className="pct-bar-fill" style={{background:BTN,width:`${pct}%`}}/></div>
+          <p className="pct-text">{pct}%</p>
+          <div className="streak-result-row">
+            <div className="streak-result-box"><div className="streak-result-label">この回の最高連続</div><div className="streak-result-val" style={{color:"#ef4444"}}>🔥 {streak}問</div></div>
+            <div className="streak-result-box"><div className="streak-result-label">歴代最高連続</div><div className="streak-result-val" style={{color:"#f59f00"}}>🏆 {best}問</div></div>
+          </div>
+          <div style={{display:"flex",gap:"8px",marginTop:"16px"}}>
+            <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>もう一度</button>
+            <button className="start-btn" style={{background:"#868e96",color:"#fff",boxShadow:"0 4px 0 #495057"}} onClick={()=>setMode("setup")}>設定へ</button>
+          </div>
+          {reviewBank.length>0&&(
+            <button className="start-btn" style={{background:"linear-gradient(135deg,#ef4444,#dc2626)",color:"#fff",boxShadow:"0 4px 0 #991b1b",marginTop:"8px",width:"100%"}} onClick={startReview}>続けて復習する 📚 ({reviewBank.length}問)</button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!problem) return null;
+
+  return (
+    <div className="rika-root">
+      {celeb&&(
+        <div className="celeb-overlay">
+          <div className="celeb-box">
+            <div className="celeb-emoji">🎉</div>
+            <div className="celeb-text" style={{color:"#4c1d95"}}>せいかい！</div>
+            <div className="celeb-stars">{randomStars(5)}</div>
+            {streak>=3&&<div className="celeb-streak" style={{background:"#7c3aed"}}>🔥 {streak}れんぞく！</div>}
+            {streak===best&&streak>1&&<div className="celeb-streak" style={{background:"#f59f00",marginTop:"6px"}}>🏆 新記録！</div>}
+          </div>
+        </div>
+      )}
+      <div className="quiz-header">
+        <button className="back-btn" onClick={()=>setMode("setup")}>← もどる</button>
+        <span className="q-label">Q{current+1}<span className="q-total">/{problems.length}</span></span>
+        <span className="streak-badge">🔥{streak}</span>
+      </div>
+      <div className="progress-bar-bg">
+        <div className="progress-fill" style={{background:problem.color,width:`${progress}%`}}/>
+      </div>
+      <div className="problem-card" style={{borderTop:`5px solid ${problem.color}`}}>
+        <div style={{fontWeight:"900",fontSize:"12px",color:problem.color,marginBottom:"8px"}}>{problem.title}</div>
+        <div style={{fontSize:"16px",fontWeight:"bold",lineHeight:"1.8",marginBottom:"14px"}}>{problem.question}</div>
+        <SelectAnswer problem={problem} checked={checked} userAnswer={userAnswer} onAnswer={handleAnswer}/>
+      </div>
+      {checked&&(
+        <>
+          <div style={{textAlign:"center",fontSize:"18px",fontWeight:"900",color:isCorrect?"#10b981":"#ef4444"}}>
+            {isCorrect?"⭕ 正解！":"❌ 不正解"}
+          </div>
+          <div className="explanation-card">
+            <div style={{fontWeight:"900",marginBottom:"4px",fontSize:"12px",color:"#92400e"}}>💡 解説</div>
+            {problem.explanation.split("\n").map((line,i)=><div key={i}>{line}</div>)}
+          </div>
+          <button className="next-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={nextQuestion}>
+            {current+1>=problems.length?"結果を見る 🎉":"つぎへ →"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
