@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>歴史の出来事・文化クイズ</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+body{background:#f5f3ff;}
+.rika-root{min-height:100vh;background:#f5f3ff;padding:12px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.select-grid{display:flex;flex-direction:column;gap:8px;}
+.select-btn{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;text-align:left;font-family:inherit;}
+.select-btn.show-correct{background:#d1fae5;border-color:#10b981;color:#065f46;}
+.select-btn.wrong{background:#fee2e2;border-color:#ef4444;color:#4c1d95;opacity:0.7;}
+.explanation-card{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:13px;color:#78350f;line-height:1.9;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function randomStars(n){return Array.from({length:n},()=>["⭐","🌟","✨"][randInt(0,2)]).join(" ");}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const BANK_DATA = [
+  ["縄文時代の人々が住んだ、地面を掘って柱を立てた住居は？", "竪穴住居", ["高床倉庫", "前方後円墳", "環濠集落"], "縄文時代は狩りや採集が中心で、竪穴住居に住んだ。"],
+  ["青森県にある、縄文時代の大規模な集落跡は？", "三内丸山遺跡", ["吉野ヶ里遺跡", "登呂遺跡", "岩宿遺跡"], "大型の建物跡や多くの土偶が見つかっている。"],
+  ["佐賀県にある、弥生時代の大規模な環濠集落跡は？", "吉野ヶ里遺跡", ["三内丸山遺跡", "登呂遺跡", "大森貝塚"], "まわりを堀やさくで囲んだ環濠集落。争いが多かった。"],
+  ["静岡県にある、弥生時代の水田跡が見つかった遺跡は？", "登呂遺跡", ["吉野ヶ里遺跡", "三内丸山遺跡", "岩宿遺跡"], "稲作が広まったことを示す。"],
+  ["3世紀に魏へ使いを送った邪馬台国の女王は？", "卑弥呼", ["推古天皇", "持統天皇", "光明皇后"], "魏の皇帝から「親魏倭王」の称号と金印、銅鏡を授かった。"],
+  ["大阪府堺市にある、日本最大の前方後円墳は？", "大仙古墳", ["箸墓古墳", "江田船山古墳", "稲荷山古墳"], "仁徳天皇陵とも呼ばれる。"],
+  ["603年、家柄にとらわれず才能のある人を役人に取り立てた制度は？", "冠位十二階", ["十七条の憲法", "班田収授法", "墾田永年私財法"], "聖徳太子が推古天皇の摂政として行った政治。"],
+  ["604年、聖徳太子が定めた役人の心得は？", "十七条の憲法", ["大宝律令", "御成敗式目", "武家諸法度"], "仏教を敬うことなどを定めた。"],
+  ["607年、遣隋使として隋に派遣された人物は？", "小野妹子", ["阿倍仲麻呂", "吉備真備", "空海"], "隋の皇帝に、対等な国書を持っていった。"],
+  ["645年、中臣鎌足とともに蘇我氏を倒した皇子は？", "中大兄皇子", ["大海人皇子", "聖徳太子", "長屋王"], "大化の改新の始まり。のちの天智天皇。"],
+  ["701年、唐の制度にならって完成した法律は？", "大宝律令", ["十七条の憲法", "御成敗式目", "武家諸法度"], "律令国家のしくみが整った。"],
+  ["710年、唐の都長安をモデルにつくられた都は？", "平城京", ["平安京", "藤原京", "長岡京"], "現在の奈良市にあたる。"],
+  ["743年、開墾した土地の私有を認めた法は？", "墾田永年私財法", ["班田収授法", "大宝律令", "御成敗式目"], "貴族や寺社が土地を広げ、荘園が生まれた。"],
+  ["仏教の力で国を守ろうと、東大寺に大仏をつくらせた天皇は？", "聖武天皇", ["桓武天皇", "天武天皇", "推古天皇"], "行基らの協力を得て完成させた。奈良時代の天平文化。"],
+  ["唐から日本に渡り、唐招提寺を開いた僧は？", "鑑真", ["最澄", "空海", "行基"], "何度も渡航に失敗し、盲目になりながら来日した。"],
+  ["794年、都を平安京に移した天皇は？", "桓武天皇", ["聖武天皇", "天智天皇", "後鳥羽天皇"], "政治を立て直すため京都に遷都した。"],
+  ["唐から帰り、高野山に金剛峯寺を建てて真言宗を開いた僧は？", "空海", ["最澄", "鑑真", "行基"], "最澄は比叡山延暦寺で天台宗を開いた。"],
+  ["894年、遣唐使の停止を提案した人物は？", "菅原道真", ["藤原道長", "平清盛", "小野妹子"], "唐が衰え、航海も危険だったため。その後、国風文化が栄えた。"],
+  ["11世紀前半、摂関政治の全盛期を築いた人物は？", "藤原道長", ["藤原鎌足", "平清盛", "源頼朝"], "娘を天皇のきさきにして力をにぎった。「この世をば わが世とぞ思う…」"],
+  ["国風文化で「源氏物語」を書いた人物は？", "紫式部", ["清少納言", "紀貫之", "小野小町"], "「枕草子」の作者は清少納言。"],
+  ["藤原頼通が宇治に建てた阿弥陀堂は？", "平等院鳳凰堂", ["中尊寺金色堂", "法隆寺", "唐招提寺"], "極楽浄土をあらわす。浄土信仰がさかんだった。"],
+  ["武士として初めて太政大臣になった人物は？", "平清盛", ["源頼朝", "源義経", "藤原道長"], "日宋貿易を進め、兵庫の港（大輪田泊）を整備した。"],
+  ["1185年、平氏がほろんだ戦いは？", "壇ノ浦の戦い", ["一の谷の戦い", "屋島の戦い", "桶狭間の戦い"], "源義経が活躍した。山口県の関門海峡で戦った。"],
+  ["源頼朝が国ごとに置いた、軍事・警察の役職は？", "守護", ["地頭", "執権", "管領"], "荘園・公領ごとに置かれたのは地頭。"],
+  ["鎌倉幕府で、将軍を補佐した役職は？", "執権", ["管領", "老中", "大老"], "北条氏が代々つとめた。"],
+  ["1232年、北条泰時が定めた最初の武家法は？", "御成敗式目", ["大宝律令", "十七条の憲法", "武家諸法度"], "武士の裁判の基準。貞永式目ともいう。"],
+  ["元軍が2度襲来したときの鎌倉幕府の執権は？", "北条時宗", ["北条泰時", "北条政子", "足利義満"], "文永の役（1274年）と弘安の役（1281年）。御家人への恩賞が不足し幕府が衰えた。"],
+  ["室町幕府の初代将軍は？", "足利尊氏", ["足利義満", "足利義政", "源頼朝"], "1338年に征夷大将軍となった。"],
+  ["京都の北山に金閣を建てた将軍は？", "足利義満", ["足利義政", "足利尊氏", "織田信長"], "明と勘合貿易を行った。南北朝の合一も実現。"],
+  ["足利義政のあとつぎ争いなどから1467年に始まり、戦国時代のきっかけとなった戦乱は？", "応仁の乱", ["平治の乱", "承久の乱", "壬申の乱"], "京都が焼け野原になった。義政は東山に銀閣を建てた。"],
+  ["室町時代に水墨画を大成した人物は？", "雪舟", ["狩野永徳", "俵屋宗達", "尾形光琳"], "禅僧。「秋冬山水図」などで知られる。"],
+  ["1543年、ポルトガル人が漂着し、鉄砲を伝えた島は？", "種子島", ["平戸", "出島", "沖縄島"], "鉄砲は戦い方を大きく変えた。"],
+  ["1549年、日本にキリスト教を伝えたスペイン人の宣教師は？", "ザビエル", ["ペリー", "ウィリアム＝アダムス", "ハリス"], "鹿児島に上陸した。"],
+  ["1560年、織田信長が今川義元を破った戦いは？", "桶狭間の戦い", ["長篠の戦い", "関ヶ原の戦い", "山崎の戦い"], "少ない兵で奇襲して勝った。"],
+  ["1575年、織田・徳川連合軍が鉄砲を使って武田氏を破った戦いは？", "長篠の戦い", ["桶狭間の戦い", "関ヶ原の戦い", "壇ノ浦の戦い"], "足軽鉄砲隊が武田の騎馬隊を破った。"],
+  ["織田信長が安土城下で商工業をさかんにするため、市の税や座を廃止した政策は？", "楽市・楽座", ["太閤検地", "刀狩", "参勤交代"], "自由な商売を認めた。"],
+  ["豊臣秀吉が一揆を防ぐために農民から武器を取り上げた政策は？", "刀狩", ["太閤検地", "楽市・楽座", "鎖国"], "検地と合わせて、武士と百姓の身分が分かれた（兵農分離）。"],
+  ["1600年、徳川家康が石田三成らを破った戦いは？", "関ヶ原の戦い", ["大坂の陣", "長篠の戦い", "桶狭間の戦い"], "1603年、家康は征夷大将軍となり江戸幕府を開いた。"],
+  ["3代将軍徳川家光が制度化した、大名が江戸と領地を1年おきに往復する制度は？", "参勤交代", ["五人組", "鎖国", "刀狩"], "武家諸法度に追加された。大名の力をおさえた。"],
+  ["鎖国中、長崎で幕府が管理してオランダ商館を置いた人工島は？", "出島", ["種子島", "平戸", "堺"], "鎖国中もオランダ・中国とは長崎で貿易を続けた。"],
+];
+</script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const STORAGE_KEY = "rekishibunka_best";
+const QUIZ_KEY = "rv_rekishibunka";
+const Q_OPTIONS = [5, 10, 15, 20];
+const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
+const BANK = BANK_DATA;
+
+function pickProblems(total) {
+  const shuffled = shuffle(BANK);
+  const result=[]; const used=new Set();
+  while(result.length<total){
+    const idx=Math.floor(Math.random()*shuffled.length);
+    if(!used.has(idx)||shuffled.length<total){used.add(idx);result.push({...shuffled[idx]});}
+  }
+  return result;
+}
+function buildProblem([q,ans,wrongs,exp]){
+  const opts=shuffle([ans,...wrongs.slice(0,3)]);
+  return {question:q,options:opts,answer:opts.indexOf(ans),explanation:`【正解】${ans}
+${exp}`};
+}
+
+function SelectAnswer({problem,checked,userAnswer,onAnswer}){
+  return(<div className="select-grid">{problem.options.map((opt,i)=>{
+    let cls="select-btn";
+    if(checked){if(i===problem.answer)cls+=" show-correct";else if(i===userAnswer)cls+=" wrong";}
+    return(<button key={i} className={cls} onClick={()=>!checked&&onAnswer(i)}>
+      <span style={{color:"#6b7280",marginRight:"8px",fontWeight:"normal"}}>{"①②③④"[i]}</span>{opt}
+    </button>);
+  })}</div>);
+}
+
+function App(){
+  const [mode,setMode]=useState("setup");
+  const [reviewBank,setReviewBank]=useState([]);
+  const [totalQ,setTotalQ]=useState(10);
+  const [problems,setProblems]=useState([]);
+  const [current,setCurrent]=useState(0);
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [checked,setChecked]=useState(false);
+  const [userAnswer,setUserAnswer]=useState(null);
+  const [celeb,setCeleb]=useState(false);
+  const [isCorrect,setIsCorrect]=useState(false);
+
+  useEffect(()=>{
+    try{const s=localStorage.getItem("rekishibunka_best");if(s)setBest(parseInt(s)||0);}catch(_){}
+    setReviewBank(JSON.parse(localStorage.getItem("rv_rekishibunka")||'[]'));
+  },[]);
+  const saveBest=v=>{try{localStorage.setItem("rekishibunka_best",String(v));}catch(_){}};
+
+  const startReview=()=>{
+    const bank=JSON.parse(localStorage.getItem("rv_rekishibunka")||'[]');
+    setReviewBank(bank);
+    if(bank.length===0){setMode("setup");return;}
+    const r=bank.map(p=>{const c=p.options[p.answer];const opts=shuffle([...p.options]);return{...p,options:opts,answer:opts.indexOf(c)};});
+    setProblems(r);setCurrent(0);setScore(0);setStreak(0);
+    setChecked(false);setUserAnswer(null);setCeleb(false);setMode("review");
+  };
+  const startQuiz=()=>{
+    const raw=shuffle(BANK).slice(0,totalQ);
+    setProblems(raw.map(buildProblem));
+    setCurrent(0);setScore(0);setStreak(0);
+    setChecked(false);setUserAnswer(null);setCeleb(false);setMode("quiz");
+  };
+  const problem=problems[current]||null;
+  const handleAnswer=ans=>{
+    if(checked)return;
+    setUserAnswer(ans);setChecked(true);
+    const ok=ans===problem.answer;setIsCorrect(ok);
+    if(ok){
+      setScore(s=>s+1);const ns=streak+1;setStreak(ns);
+      if(ns>best){setBest(ns);saveBest(ns);}
+      setCeleb(true);setTimeout(()=>setCeleb(false),1800);
+      try{const b=JSON.parse(localStorage.getItem("rv_rekishibunka")||'[]');const id=problem.question;const i=b.findIndex(x=>x._id===id);if(i>=0){b[i].ok=(b[i].ok||0)+1;if(b[i].ok>=5)b.splice(i,1);localStorage.setItem("rv_rekishibunka",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }else{
+      setStreak(0);
+      try{const b=JSON.parse(localStorage.getItem("rv_rekishibunka")||'[]');const id=problem.question;if(!b.find(x=>x._id===id)){b.push({...problem,_id:id,ok:0});localStorage.setItem("rv_rekishibunka",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }
+  };
+  const nextQuestion=()=>{
+    const _end=current+1>=problems.length;
+    if(_end&&mode==="review"){const b=JSON.parse(localStorage.getItem("rv_rekishibunka")||'[]');setReviewBank([...b]);if(b.length>0){startReview();}else{setMode("graduated");}return;}
+    if(_end){setMode("result");return;}
+    setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
+  };
+  const progress=problem?(current/problems.length)*100:0;
+
+  if(mode==="graduated")return(
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card">
+      <div className="setup-emoji">🎓</div>
+      <h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2>
+      <div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div>
+      <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button>
+    </div></div>
+  );
+
+  if(mode==="setup")return(
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+      <div className="setup-card">
+        <div style={{textAlign:"center",marginBottom:"12px",fontSize:"12px"}}>
+          <a href="https://shoi141.github.io/rekishi-quiz/" style={{color:"#adb5bd",textDecoration:"none"}}>← 歴史トップ</a>
+          {"　|　"}
+          <a href="https://shoi141.github.io/quiz-portal/" style={{color:"#adb5bd",textDecoration:"none"}}>🏠 教科トップ</a>
+        </div>
+        <div className="setup-emoji">🏯</div>
+        <h1 className="setup-title" style={{color:"#4c1d95"}}>歴史の出来事・文化クイズ</h1>
+        <p className="setup-sub">原始から江戸時代初めまでの重要語句を覚えよう！</p>
+        <div style={{marginBottom:"16px"}}>
+          <button onClick={()=>{if(reviewBank.length>0)startReview();}} style={{width:"100%",padding:"14px 16px",borderRadius:"14px",cursor:reviewBank.length>0?"pointer":"default",border:reviewBank.length>0?"2px solid #ef4444":"2px solid #e5e7eb",background:reviewBank.length>0?"#ede9fe":"#f9fafb",display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"inherit",opacity:reviewBank.length===0?0.45:1}}>
+            <div style={{textAlign:"left"}}><div style={{fontWeight:"900",fontSize:"15px",color:reviewBank.length>0?"#6d28d9":"#374151"}}>📚 復習モード</div>{reviewBank.length>0&&<div style={{fontSize:"11px",color:"#ef4444",marginTop:"2px"}}>タップして今すぐ開始！</div>}</div>
+            <span style={{background:reviewBank.length>0?"#ef4444":"#d1d5db",color:"#fff",borderRadius:"99px",padding:"4px 12px",fontSize:"13px",fontWeight:"bold"}}>{reviewBank.length>0?reviewBank.length+"問":"なし"}</span>
+          </button>
+          {reviewBank.length===0&&<div style={{fontSize:"11px",color:"#9ca3af",textAlign:"center",marginTop:"4px"}}>間違えた問題が溜まるとここで復習できます</div>}
+        </div>
+        {best>0&&<div className="best-badge" style={{background:"#ede9fe",border:"1.5px solid #7c3aed",color:"#4c1d95"}}>🏆 最高連続記録：<strong>{best}問</strong></div>}
+        <div className="qcount-section">何問やる？</div>
+        <div className="qcount-grid">
+          {Q_OPTIONS.map(n=>(<button key={n} className="qcount-btn" style={{border:totalQ===n?"2px solid #7c3aed":"2px solid #dee2e6",background:totalQ===n?"#7c3aed":"#f8f9fa",color:totalQ===n?"#fff":"#495057",boxShadow:totalQ===n?"0 3px 0 #4c1d95":"none"}} onClick={()=>setTotalQ(n)}>{n}問</button>))}
+        </div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>スタート！ 🚀</button>
+      </div>
+    </div>
+  );
+
+  if(mode==="result"){
+    const pct=Math.round((score/problems.length)*100);
+    return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card">
+      <div className="setup-emoji">{pct===100?"🏆":pct>=70?"🎉":"💪"}</div>
+      <h2 className="setup-title" style={{color:"#4c1d95"}}> おわり！</h2>
+      <p className="result-score">{problems.length}問中 <span className="result-big" style={{color:"#7c3aed"}}>{score}</span> 問正解</p>
+      <div className="pct-bar-bg" style={{background:"#ede9fe"}}><div className="pct-bar-fill" style={{background:BTN,width:`${pct}%`}}/></div>
+      <p className="pct-text">{pct}%</p>
+      <div className="streak-result-row">
+        <div className="streak-result-box"><div className="streak-result-label">この回の最高連続</div><div className="streak-result-val" style={{color:"#ef4444"}}>🔥 {streak}問</div></div>
+        <div className="streak-result-box"><div className="streak-result-label">歴代最高連続</div><div className="streak-result-val" style={{color:"#f59f00"}}>🏆 {best}問</div></div>
+      </div>
+      <div style={{display:"flex",gap:"8px",marginTop:"16px"}}>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>もう一度</button>
+        <button className="start-btn" style={{background:"#868e96",color:"#fff",boxShadow:"0 4px 0 #495057"}} onClick={()=>setMode("setup")}>設定へ</button>
+      </div>
+      {reviewBank.length>0&&<button className="start-btn" style={{background:"linear-gradient(135deg,#ef4444,#7c3aed)",color:"#fff",boxShadow:"0 4px 0 #4c1d95",marginTop:"8px",width:"100%"}} onClick={startReview}>続けて復習する 📚 ({reviewBank.length}問)</button>}
+    </div></div>);
+  }
+
+  if(!problem)return null;
+  return(
+    <div className="rika-root">
+      {celeb&&(<div className="celeb-overlay"><div className="celeb-box">
+        <div className="celeb-emoji">🎉</div>
+        <div className="celeb-text" style={{color:"#4c1d95"}} >せいかい！</div>
+        <div className="celeb-stars">{randomStars(5)}</div>
+        {streak>=3&&<div className="celeb-streak" style={{background:"#7c3aed"}} >🔥 {streak}れんぞく！</div>}
+        {streak===best&&streak>1&&<div className="celeb-streak" style={{background:"#f59f00",marginTop:"6px"}}>🏆 新記録！</div>}
+      </div></div>)}
+      <div className="quiz-header">
+        <button className="back-btn" onClick={()=>setMode("setup")}>← もどる</button>
+        <span className="q-label">Q{current+1}<span className="q-total">/{problems.length}</span></span>
+        <span className="streak-badge">🔥{streak}</span>
+      </div>
+      <div className="progress-bar-bg"><div className="progress-fill" style={{background:"#7c3aed",width:`${progress}%`}}/></div>
+      <div className="problem-card" style={{borderTop:`5px solid #7c3aed`}}>
+        <div style={{fontSize:"16px",fontWeight:"bold",lineHeight:"1.8",marginBottom:"14px"}}>{problem.question}</div>
+        <SelectAnswer problem={problem} checked={checked} userAnswer={userAnswer} onAnswer={handleAnswer}/>
+      </div>
+      {checked&&(<>
+        <div style={{textAlign:"center",fontSize:"18px",fontWeight:"900",color:isCorrect?"#10b981":"#ef4444"}}>{isCorrect?"⭕ 正解！":"❌ 不正解"}</div>
+        <div className="explanation-card">
+          <div style={{fontWeight:"900",marginBottom:"4px",fontSize:"12px",color:"#92400e"}}>💡 解説</div>
+          {problem.explanation.split("\n").map((line,i)=><div key={i}>{line}</div>)}
+        </div>
+        <button className="next-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={nextQuestion}>{current+1>=problems.length?"結果を見る 🎉":"つぎへ →"}</button>
+      </>)}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
