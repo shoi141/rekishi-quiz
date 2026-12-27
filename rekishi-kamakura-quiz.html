@@ -129,6 +129,36 @@ const JIDAI_BANK = {
 "出雲阿国"
 ],
 "自分の子の義尚を将軍にしようとし、義政の弟の義視と対立した。"
+],
+[
+"法然の弟子で浄土真宗を開き、「悪人こそ救われる」と説いた僧は？",
+"親鸞",
+[
+"法然",
+"日蓮",
+"道元"
+],
+"浄土真宗（一向宗）は農民や武士に広まり、室町時代には一向一揆を起こすほどの力をもった。"
+],
+[
+"踊念仏で教えを広め、時宗を開いた僧は？",
+"一遍",
+[
+"空也",
+"親鸞",
+"栄西"
+],
+"全国を旅しながら、念仏の札を配った。"
+],
+[
+"宋で学び、座禅に打ちこむことを説いて曹洞宗を開いた僧は？",
+"道元",
+[
+"栄西",
+"法然",
+"日蓮"
+],
+"栄西は臨済宗を伝えた。どちらも禅宗で、武士に広まった。"
 ]
 ],
 "dekigoto": [
@@ -281,6 +311,46 @@ const JIDAI_BANK = {
 "数寄屋造"
 ],
 "たたみ・ふすま・障子・床の間などが特徴。寝殿造は平安時代の貴族の屋敷。"
+],
+[
+"鎌倉幕府で、御家人をまとめ、軍事や警察の仕事を担当した役所は？",
+"侍所",
+[
+"政所",
+"問注所",
+"六波羅探題"
+],
+"政所は一般の政治や財政、問注所は裁判を担当した。"
+],
+[
+"文永の役のあと、元の再びの襲来に備えて博多湾の沿岸に築かれたものは？",
+"石塁（防塁）",
+[
+"水城",
+"大仏",
+"五重塔"
+],
+"石を積んだ壁で、弘安の役のときに元軍の上陸を防いだ。水城は飛鳥時代に大宰府を守るために築かれた。"
+],
+[
+"室町幕府が関東地方を治めるために置いた役所は？",
+"鎌倉府",
+[
+"六波羅探題",
+"京都所司代",
+"大宰府"
+],
+"長官の鎌倉公方には足利氏の一族がついた。"
+],
+[
+"龍安寺の石庭のように、石や砂だけで山や水の流れを表した庭は？",
+"枯山水",
+[
+"寝殿造",
+"書院造",
+"回遊式庭園"
+],
+"禅宗の影響を受けた室町時代の庭園。"
 ]
 ],
 "nyushi": [
@@ -433,6 +503,36 @@ const JIDAI_BANK = {
 "化学肥料が輸入されたから"
 ],
 "鎌倉時代に西日本で始まった二毛作（米の裏作に麦）が広まった。備中ぐわ・千歯こきは江戸時代の農具。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　鎌倉幕府がほろびる\nイ　弘安の役が起こる\nウ　勘合貿易が始まる",
+"イ→ア→ウ",
+[
+"ア→イ→ウ",
+"イ→ウ→ア",
+"ウ→ア→イ"
+],
+"古い順に、イ 弘安の役が起こる（1281年）→ア 鎌倉幕府がほろびる（1333年）→ウ 勘合貿易が始まる（1404年）。"
+],
+[
+"次の法令（要約）は何？\n「御家人が領地を質に入れたり売ったりすることは、今後禁止する。すでに売った領地は、もとの持ち主がただで取りもどしてよい。」",
+"永仁の徳政令",
+[
+"御成敗式目",
+"武家諸法度",
+"刀狩令"
+],
+"1297年、元寇のあと苦しくなった御家人を救うために鎌倉幕府が出した。"
+],
+[
+"鎌倉時代に新しい仏教が武士や民衆に広まったのはなぜ？",
+"わかりやすく、念仏や題目など実行しやすい教えだったから",
+[
+"貴族だけが信仰を許されたから",
+"外国の宣教師が広めたから",
+"幕府がほかの宗教を禁止したから"
+],
+"難しい修行や学問ができない人々でも救われると説いた。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "kamakura_best";
 const QUIZ_KEY = "rv_kamakura";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#059669",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#059669",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#059669",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（13問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（19問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（18問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>

@@ -281,6 +281,66 @@ const JIDAI_BANK = {
 "土師器"
 ],
 "土師器は弥生土器の流れをくむ赤褐色の素焼きの土器。"
+],
+[
+"縄文時代に使われるようになった、石をみがいてつくった道具は？",
+"磨製石器",
+[
+"打製石器",
+"青銅器",
+"鉄器"
+],
+"旧石器時代は打製石器だけだったが、縄文時代には磨製石器も使われるようになった。"
+],
+[
+"弥生時代に大陸から伝わった金属器のうち、主に武器や農具・工具に使われたものは？",
+"鉄器",
+[
+"青銅器",
+"土器",
+"石器"
+],
+"青銅器（銅鐸・銅剣・銅鏡など）は主に祭りの道具として使われた。"
+],
+[
+"古墳時代、ヤマト王権が豪族に氏や姓をあたえて地位や役割を示したしくみは？",
+"氏姓制度",
+[
+"冠位十二階",
+"律令制度",
+"封建制度"
+],
+"豪族は氏という一族ごとに朝廷の仕事を分担した。のちに聖徳太子は家柄によらない冠位十二階を定めた。"
+],
+[
+"古墳時代の豪族などが身につけた、曲がった形の玉は？",
+"勾玉",
+[
+"銅鏡",
+"銅鐸",
+"土偶"
+],
+"勾玉は縄文時代から見られ、古墳の副葬品としても多く見つかる。"
+],
+[
+"明治時代にモースが発見した、東京都にある縄文時代の貝塚は？",
+"大森貝塚",
+[
+"三内丸山遺跡",
+"吉野ヶ里遺跡",
+"登呂遺跡"
+],
+"1877年、日本で初めての科学的な発掘調査が行われた。"
+],
+[
+"6世紀に百済から正式に伝わったとされるものは？",
+"仏教",
+[
+"稲作",
+"鉄砲",
+"キリスト教"
+],
+"538年（552年説もある）に百済の王が仏像や経典を送った。受け入れをめぐって蘇我氏と物部氏が対立した。"
 ]
 ],
 "nyushi": [
@@ -433,6 +493,46 @@ const JIDAI_BANK = {
 "古墳がつくられなくなった"
 ],
 "渡来人の技術や知識は、ヤマト王権の政治や産業を大きく発展させた。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　仏教が百済から伝わる\nイ　卑弥呼が魏に使いを送る\nウ　倭王武が宋に手紙を送る",
+"イ→ウ→ア",
+[
+"イ→ア→ウ",
+"ウ→ア→イ",
+"ア→イ→ウ"
+],
+"古い順に、イ 卑弥呼が魏に使いを送る（239年）→ウ 倭王武が宋に手紙を送る（478年）→ア 仏教が百済から伝わる（538年）。"
+],
+[
+"鉄器が使われるようになった結果、どんなことができるようになった？",
+"農具が改良され、木を切ったり田を開いたりしやすくなった",
+[
+"狩りがまったくできなくなった",
+"土器がつくられなくなった",
+"文字で記録できるようになった"
+],
+"鉄の刃先をつけた農具や工具で開墾が進んだ。鉄は武器にも使われた。"
+],
+[
+"次の史料（要約）から、どんなことがわかる？\n「倭人の国には身分の上下があり、身分の低い者は道で身分の高い者に出会うと、あとずさりして草むらに入る。」",
+"弥生時代にはすでに身分の差があった",
+[
+"縄文時代には争いがなかった",
+"古墳時代に仏教が伝わった",
+"律令がすでに定められていた"
+],
+"「魏志倭人伝」の一部。米づくりが広まったあと、身分の差がうまれていたことがわかる。"
+],
+[
+"三内丸山遺跡で、大型の建物の跡や栗を育てた跡が見つかったことからわかることは？",
+"縄文時代にも人々が大きな集落をつくり、長く定住していた",
+[
+"縄文時代にはすでに稲作が広まっていた",
+"縄文時代に古墳がつくられていた",
+"縄文時代に文字が使われていた"
+],
+"三内丸山遺跡（青森県）は約5900〜4200年前の大規模な集落の跡。2021年に世界文化遺産になった。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "genshi_best";
 const QUIZ_KEY = "rv_genshi";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#92400e",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#92400e",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#92400e",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（21問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（19問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>

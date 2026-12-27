@@ -129,6 +129,36 @@ const JIDAI_BANK = {
 "芥川龍之介"
 ],
 "「伊豆の踊子」「雪国」などの作品で知られる。"
+],
+[
+"1972年に中国を訪問し、日中共同声明を発表した首相は？",
+"田中角栄",
+[
+"佐藤栄作",
+"吉田茂",
+"中曽根康弘"
+],
+"中国との国交を正常化した。1978年には日中平和友好条約が結ばれた。"
+],
+[
+"第二次世界大戦中、リトアニアでユダヤ人などに日本通過のビザを発行し、多くの命を救った外交官は？",
+"杉原千畝",
+[
+"新渡戸稲造",
+"吉田茂",
+"小村寿太郎"
+],
+"1940年、本国の指示にそむいてビザを書き続けた。「命のビザ」と呼ばれる。"
+],
+[
+"1945年8月15日、ラジオ放送で戦争の終わりを国民に伝えた天皇は？",
+"昭和天皇",
+[
+"明治天皇",
+"大正天皇",
+"今の上皇"
+],
+"この放送は玉音放送と呼ばれる。"
 ]
 ],
 "dekigoto": [
@@ -281,6 +311,46 @@ const JIDAI_BANK = {
 "新潟水俣病"
 ],
 "四大公害病の一つ。イタイイタイ病は富山県、四日市ぜんそくは三重県、新潟水俣病は新潟県で起こった。"
+],
+[
+"1945年3月10日、東京の下町が焼け野原になり、約10万人が亡くなったとされる空襲は？",
+"東京大空襲",
+[
+"関東大震災",
+"沖縄戦",
+"二・二六事件"
+],
+"アメリカ軍の爆撃機B29が大量の焼夷弾を落とした。"
+],
+[
+"1945年、日本国内で住民を巻きこんだ大規模な地上戦が行われた県は？",
+"沖縄県",
+[
+"長崎県",
+"広島県",
+"鹿児島県"
+],
+"沖縄戦では住民をふくむ多くの人が犠牲になった。6月23日は沖縄の慰霊の日。"
+],
+[
+"1947年、教育の機会均等や9年間の義務教育を定めた法律は？",
+"教育基本法",
+[
+"学制",
+"教育勅語",
+"国家総動員法"
+],
+"戦後の民主化の一つ。同じ年に小学校6年・中学校3年の制度が始まった。"
+],
+[
+"戦後、アメリカを中心とする国々とソ連を中心とする国々が対立したことを何という？",
+"冷戦（冷たい戦争）",
+[
+"世界恐慌",
+"第一次世界大戦",
+"石油危機"
+],
+"直接大きな戦争はしなかったので冷たい戦争と呼ばれた。1989年に終わりが宣言された。"
 ]
 ],
 "nyushi": [
@@ -433,6 +503,36 @@ const JIDAI_BANK = {
 "外国との貿易が禁止された"
 ],
 "四大公害病などが起こり、1967年に公害対策基本法、1971年に環境庁がつくられた。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　日中平和友好条約\nイ　日中共同声明\nウ　日韓基本条約",
+"ウ→イ→ア",
+[
+"ア→イ→ウ",
+"イ→ウ→ア",
+"ウ→ア→イ"
+],
+"古い順に、ウ 日韓基本条約（1965年）→イ 日中共同声明（1972年）→ア 日中平和友好条約（1978年）。"
+],
+[
+"次の法律（要約）は何？\n「政府は戦争のときに必要があれば、勅令によって国民を呼び出し、軍需工場などの仕事につかせることができる。」",
+"国家総動員法",
+[
+"治安維持法",
+"徴兵令",
+"普通選挙法"
+],
+"1938年、日中戦争が長引くなかで定められた。議会の承認なしに人や物資を動員できるようになった。"
+],
+[
+"1980年代後半に地価や株価が大きく上がったバブル経済がくずれた結果、どうなった？",
+"長い不景気が続いた",
+[
+"高度経済成長が始まった",
+"石油危機が起こった",
+"特需景気になった"
+],
+"1990年代初めにバブル経済が崩壊し、「失われた10年」とも呼ばれる不景気が続いた。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "showa_best";
 const QUIZ_KEY = "rv_showa";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#2563eb",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#2563eb",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#2563eb",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（13問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（19問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（18問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>

@@ -129,6 +129,36 @@ const JIDAI_BANK = {
 "樋口一葉"
 ],
 "1911年に雑誌「青鞜」を発刊した。のちに新婦人協会をつくり、女性の政治参加を求めた。"
+],
+[
+"1871年に欧米に派遣された使節団の全権大使は？",
+"岩倉具視",
+[
+"大久保利通",
+"伊藤博文",
+"木戸孝允"
+],
+"大久保利通・木戸孝允・伊藤博文らが副使として同行した。条約改正の予備交渉は成功しなかった。"
+],
+[
+"500以上の会社の設立にかかわり、「日本資本主義の父」と呼ばれた人物は？",
+"渋沢栄一",
+[
+"福沢諭吉",
+"大隈重信",
+"岩崎弥太郎"
+],
+"第一国立銀行や大阪紡績会社などの設立にかかわった。2024年から一万円札の肖像。"
+],
+[
+"「武士道」を英語で書き、国際連盟の事務次長として活躍した人物は？",
+"新渡戸稲造",
+[
+"福沢諭吉",
+"内村鑑三",
+"津田梅子"
+],
+"「われ太平洋のかけ橋とならん」という言葉で知られる。"
 ]
 ],
 "dekigoto": [
@@ -281,6 +311,46 @@ const JIDAI_BANK = {
 "国家総動員法"
 ],
 "天皇中心の国のしくみを変えようとする運動を取りしまった。のちに取りしまりの対象が広げられた。"
+],
+[
+"明治時代、北海道の開拓と警備にあたった農業兵は？",
+"屯田兵",
+[
+"防人",
+"奇兵隊",
+"地頭"
+],
+"ふだんは農業をし、いざというときに兵士として戦った。"
+],
+[
+"1879年、明治政府が琉球藩を廃止して沖縄県を置いたことを何という？",
+"琉球処分",
+[
+"廃藩置県",
+"韓国併合",
+"版籍奉還"
+],
+"約450年続いた琉球王国はなくなった。"
+],
+[
+"1874年、板垣退助らが政府に提出し、自由民権運動のきっかけとなった意見書は？",
+"民撰議院設立の建白書",
+[
+"五箇条の御誓文",
+"国会開設の勅諭",
+"大日本帝国憲法"
+],
+"選挙で選ばれた議員による国会を早く開くよう求めた。"
+],
+[
+"明治時代、紡績や製糸などの軽工業から始まり、のちに重工業へと広がった産業の大きな変化を何という？",
+"産業革命",
+[
+"文明開化",
+"地租改正",
+"高度経済成長"
+],
+"日清戦争のころに軽工業、日露戦争のころに重工業が発展した。"
 ]
 ],
 "nyushi": [
@@ -433,6 +503,36 @@ const JIDAI_BANK = {
 "天皇が政治から退いた"
 ],
 "1881年に国会開設の勅諭が出され、板垣退助は自由党、大隈重信は立憲改進党をつくった。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　岩倉使節団が出発する\nイ　琉球処分\nウ　西南戦争",
+"ア→ウ→イ",
+[
+"ウ→ア→イ",
+"ア→イ→ウ",
+"イ→ア→ウ"
+],
+"古い順に、ア 岩倉使節団が出発する（1871年）→ウ 西南戦争（1877年）→イ 琉球処分（1879年）。"
+],
+[
+"次の憲法（一部）がつくられるときに、主に手本とした国は？\n「第1条　大日本帝国は万世一系の天皇これを統治す」\n「第11条　天皇は陸海軍を統帥す」",
+"ドイツ（プロイセン）",
+[
+"アメリカ",
+"イギリス",
+"フランス"
+],
+"伊藤博文がヨーロッパで憲法を調べ、君主の力が強いドイツ（プロイセン）の憲法を手本にした。"
+],
+[
+"大日本帝国憲法が発布され、帝国議会が開かれた結果、日本はどうなった？",
+"アジアで最初の、憲法にもとづいて政治を行う国になった",
+[
+"天皇のいない共和国になった",
+"外国の植民地になった",
+"再び鎖国をした"
+],
+"1889年に憲法を発布し、1890年に帝国議会を開いた。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "meiji_best";
 const QUIZ_KEY = "rv_meiji";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#0891b2",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#0891b2",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#0891b2",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（13問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（19問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（18問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>

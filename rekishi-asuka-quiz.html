@@ -129,6 +129,36 @@ const JIDAI_BANK = {
 "桓武天皇"
 ],
 "院政によって、摂関政治を行っていた藤原氏の力はおとろえた。"
+],
+[
+"935年に関東で反乱を起こし、自ら「新皇」と名乗った武士は？",
+"平将門",
+[
+"藤原純友",
+"源義家",
+"平清盛"
+],
+"同じころ、瀬戸内海では藤原純友が反乱を起こした。朝廷は武士の力を借りてしずめた。"
+],
+[
+"前九年合戦・後三年合戦で活躍し、東国に源氏の勢力を広げた武士は？",
+"源義家",
+[
+"源頼朝",
+"平将門",
+"坂上田村麻呂"
+],
+"東北地方の争いをしずめ、東国の武士たちとの結びつきを強めた。"
+],
+[
+"平安時代、念仏を唱えながら各地をまわり「市聖」と呼ばれた僧は？",
+"空也",
+[
+"行基",
+"法然",
+"一遍"
+],
+"10世紀、極楽浄土へ生まれ変わることを願う浄土教を人々に広めた。"
 ]
 ],
 "dekigoto": [
@@ -281,6 +311,46 @@ const JIDAI_BANK = {
 "くさび形文字"
 ],
 "ひらがなやカタカナを使って、「源氏物語」や「枕草子」などがうまれた。"
+],
+[
+"708年につくられた、平城京などで使われた銅銭は？",
+"和同開珎",
+[
+"富本銭",
+"寛永通宝",
+"宋銭"
+],
+"それより前の7世紀後半には富本銭がつくられていた。寛永通宝は江戸時代、宋銭は中国から輸入した銭。"
+],
+[
+"奥州藤原氏が平泉（岩手県）に建てた、金ぱくでおおわれた阿弥陀堂は？",
+"中尊寺金色堂",
+[
+"平等院鳳凰堂",
+"金閣",
+"法隆寺"
+],
+"1124年に完成した。平泉は2011年に世界文化遺産になった。"
+],
+[
+"1156年と1159年に京都で起こり、武士が中央の政治に進出するきっかけとなった争いは？",
+"保元の乱・平治の乱",
+[
+"承久の乱・応仁の乱",
+"壬申の乱・白村江の戦い",
+"前九年合戦・後三年合戦"
+],
+"どちらの乱でも勝った側についた平清盛が、勢力をのばした。"
+],
+[
+"聖武天皇のころに栄えた、唐やシルクロードの影響を強く受けた仏教文化は？",
+"天平文化",
+[
+"飛鳥文化",
+"国風文化",
+"北山文化"
+],
+"東大寺の大仏や正倉院の宝物、「万葉集」などが代表。"
 ]
 ],
 "nyushi": [
@@ -433,6 +503,36 @@ const JIDAI_BANK = {
 "大化の改新が始まった"
 ],
 "自分の土地を守るために武装した人々が武士となり、やがて朝廷や貴族に仕えて力をのばした。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　平将門が反乱を起こす\nイ　保元の乱が起こる\nウ　遣唐使が停止される",
+"ウ→ア→イ",
+[
+"ア→ウ→イ",
+"イ→ア→ウ",
+"ウ→イ→ア"
+],
+"古い順に、ウ 遣唐使が停止される（894年）→ア 平将門が反乱を起こす（935年）→イ 保元の乱が起こる（1156年）。"
+],
+[
+"次の命令（要約）を出した天皇は？\n「天平15年、仏の教えによって国を守るため、盧舎那仏の金銅像一体をつくることを決めた。国中の銅を使って像をつくり、山を削って仏殿を建てよう。」",
+"聖武天皇",
+[
+"天武天皇",
+"桓武天皇",
+"推古天皇"
+],
+"743年に出された大仏造立の詔。東大寺の大仏は752年に開眼供養が行われた。"
+],
+[
+"保元の乱・平治の乱の結果、起こったことは？",
+"平清盛が力を強め、平氏が政治の実権をにぎった",
+[
+"白河上皇が院政を始めた",
+"藤原道長が摂政になった",
+"遣唐使が停止された"
+],
+"平清盛は1167年に武士として初めて太政大臣になった。院政は1086年に始まっている。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "asuka_best";
 const QUIZ_KEY = "rv_asuka";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#b45309",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#b45309",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#b45309",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（13問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（19問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（18問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>

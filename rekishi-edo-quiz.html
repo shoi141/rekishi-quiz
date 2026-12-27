@@ -129,6 +129,46 @@ const JIDAI_BANK = {
 "十返舎一九"
 ],
 "元禄文化を代表する作家。近松門左衛門は人形浄瑠璃の脚本、松尾芭蕉は俳諧で活躍した。"
+],
+[
+"松下村塾で高杉晋作や伊藤博文らを教え、安政の大獄で処刑された人物は？",
+"吉田松陰",
+[
+"高杉晋作",
+"坂本龍馬",
+"大塩平八郎"
+],
+"長州藩（山口県）の思想家。多くの明治維新の指導者を育てた。"
+],
+[
+"江戸城の明けわたしについて西郷隆盛と話し合い、戦わずに開城させた幕臣は？",
+"勝海舟",
+[
+"坂本龍馬",
+"井伊直弼",
+"徳川慶喜"
+],
+"1868年、江戸の町を戦火から守った（江戸無血開城）。咸臨丸でアメリカにわたったことでも知られる。"
+],
+[
+"6代・7代将軍に仕え、長崎での貿易を制限して金銀の流出をおさえた儒学者は？",
+"新井白石",
+[
+"本居宣長",
+"杉田玄白",
+"伊能忠敬"
+],
+"この政治は正徳の治と呼ばれる。"
+],
+[
+"安土城や大阪城のふすま絵をえがき、「唐獅子図屏風」で知られる画家は？",
+"狩野永徳",
+[
+"雪舟",
+"千利休",
+"俵屋宗達"
+],
+"豪華な桃山文化を代表する画家。"
 ]
 ],
 "dekigoto": [
@@ -281,6 +321,36 @@ const JIDAI_BANK = {
 "一向一揆"
 ],
 "都市の貧しい人々が米屋などをおそったのは打ちこわし。"
+],
+[
+"1858年から、大老井伊直弼が幕府に反対する大名や公家、武士を処罰した事件は？",
+"安政の大獄",
+[
+"桜田門外の変",
+"大塩平八郎の乱",
+"島原・天草一揆"
+],
+"吉田松陰らが処刑された。"
+],
+[
+"1860年、大老井伊直弼が江戸城の門の外で暗殺された事件は？",
+"桜田門外の変",
+[
+"安政の大獄",
+"生麦事件",
+"大政奉還"
+],
+"幕府の権威は大きくゆらいだ。"
+],
+[
+"1868年に始まった、旧幕府軍と新政府軍の戦いは？",
+"戊辰戦争",
+[
+"西南戦争",
+"関ヶ原の戦い",
+"島原・天草一揆"
+],
+"鳥羽・伏見の戦いから始まり、1869年に函館の五稜郭の戦いで終わった。"
 ]
 ],
 "nyushi": [
@@ -433,6 +503,36 @@ const JIDAI_BANK = {
 "陽明学"
 ],
 "オランダ語を通して西洋の学問を学ぶ蘭学が広まり、医学や天文学などが発達した。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　安政の大獄\nイ　桜田門外の変\nウ　日米和親条約",
+"ウ→ア→イ",
+[
+"ア→イ→ウ",
+"ウ→イ→ア",
+"ア→ウ→イ"
+],
+"古い順に、ウ 日米和親条約（1854年）→ア 安政の大獄（1858年）→イ 桜田門外の変（1860年）。"
+],
+[
+"次の条約（要約）は、外国に何を認めたものですか？\n「日本人に対して罪を犯したアメリカ人は、アメリカの領事裁判所で取り調べ、アメリカの法律によって罰する。」",
+"領事裁判権（治外法権）",
+[
+"関税自主権",
+"参政権",
+"鎖国の継続"
+],
+"1858年の日米修好通商条約の一部。日本に関税自主権がないことと合わせて、不平等条約といわれる。"
+],
+[
+"開国して外国との貿易が始まった結果、起こったことは？",
+"生糸などが大量に輸出されて品不足になり、物価が上がった",
+[
+"物価が大きく下がった",
+"鎖国がより強められた",
+"外国人の来日が禁止された"
+],
+"人々の生活が苦しくなり、外国を追い払おうとする攘夷の動きが強まった。"
 ]
 ]
 };
@@ -441,7 +541,7 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "edo_best";
 const QUIZ_KEY = "rv_edo";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
 const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#dc2626",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#dc2626",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#dc2626",title:"入試形式"}};
 function pickProblems(diff, total) {
@@ -517,7 +617,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（14問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（18問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（18問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>
