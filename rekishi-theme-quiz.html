@@ -436,6 +436,108 @@ const JIDAI_BANK = {
 ],
 "岩倉使節団とともに6歳でアメリカに留学し、女子英学塾（今の津田塾大学）を開いた。"
 ]
+],
+"shiseki": [
+[
+"平清盛があつく信仰し、海の上に社殿が建つ広島県の神社は？",
+"厳島神社",
+[
+"日光東照宮",
+"出雲大社",
+"伊勢神宮"
+],
+"平氏は「平家納経」を納めた。1996年に世界文化遺産になった。"
+],
+[
+"徳川家康をまつる、栃木県にある神社は？",
+"日光東照宮",
+[
+"厳島神社",
+"鶴岡八幡宮",
+"出雲大社"
+],
+"3代将軍徳川家光が豪華な社殿に建てかえた。陽明門が有名。"
+],
+[
+"源頼朝が鎌倉の町の中心にすえた神社は？",
+"鶴岡八幡宮",
+[
+"日光東照宮",
+"厳島神社",
+"出雲大社"
+],
+"源氏の守り神として大切にされ、ここから海へ向かう道（若宮大路）を中心に町がつくられた。"
+],
+[
+"「白鷺城」とも呼ばれ、1993年に世界文化遺産になった兵庫県の城は？",
+"姫路城",
+[
+"大阪城",
+"名古屋城",
+"首里城"
+],
+"江戸時代の初めに池田輝政が今の姿に整えた。"
+],
+[
+"戦国時代から江戸時代にかけて大量の銀を産出し、2007年に世界文化遺産になった島根県の鉱山は？",
+"石見銀山",
+[
+"佐渡金山",
+"足尾銅山",
+"別子銅山"
+],
+"ここでとれた銀は南蛮貿易などで海外にも運ばれた。"
+],
+[
+"奈良時代の都の宮殿の跡で、朱雀門や大極殿が復元されている奈良市の史跡は？",
+"平城宮跡",
+[
+"大宰府跡",
+"多賀城跡",
+"吉野ヶ里遺跡"
+],
+"710年から都が置かれた平城京の中心部。「古都奈良の文化財」として世界文化遺産になっている。"
+],
+[
+"2019年に世界文化遺産になった、大仙古墳をふくむ大阪府の古墳群は？",
+"百舌鳥・古市古墳群",
+[
+"吉野ヶ里遺跡",
+"三内丸山遺跡",
+"登呂遺跡"
+],
+"大きな前方後円墳が集まり、ヤマト王権の力を示している。"
+],
+[
+"1996年に世界文化遺産になった、原子爆弾の被害を今に伝える広島市の建物は？",
+"原爆ドーム",
+[
+"浦上天主堂",
+"東京駅",
+"首里城"
+],
+"もとは広島県産業奨励館という建物だった。"
+],
+[
+"2015年に世界文化遺産になった「明治日本の産業革命遺産」にふくまれる、福岡県の製鉄所は？",
+"官営八幡製鐵所",
+[
+"富岡製糸場",
+"足尾銅山",
+"別子銅山"
+],
+"日清戦争の賠償金の一部も使ってつくられた。富岡製糸場は2014年に別の世界文化遺産になった。"
+],
+[
+"2013年に「信仰の対象と芸術の源泉」として世界文化遺産になり、葛飾北斎の浮世絵にもえがかれた山は？",
+"富士山",
+[
+"屋久島",
+"白神山地",
+"知床"
+],
+"屋久島・白神山地・知床は世界自然遺産。"
+]
 ]
 };
 </script>
@@ -443,9 +545,9 @@ const JIDAI_BANK = {
 const { useState, useEffect } = React;
 const STORAGE_KEY = "theme_best";
 const QUIZ_KEY = "rv_theme";
-const Q_OPTIONS = [5, 10, 20, 40];
+const Q_OPTIONS = [5, 10, 20, 50];
 const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
-const BANKS={okane:{bank:JIDAI_BANK.okane,color:"#0f766e",title:"お金と商業"},kotsu:{bank:JIDAI_BANK.kotsu,color:"#0f766e",title:"交通と通信"},hokuoki:{bank:JIDAI_BANK.hokuoki,color:"#0f766e",title:"北海道と沖縄"},josei:{bank:JIDAI_BANK.josei,color:"#0f766e",title:"女性の歴史"}};
+const BANKS={okane:{bank:JIDAI_BANK.okane,color:"#0f766e",title:"お金と商業"},kotsu:{bank:JIDAI_BANK.kotsu,color:"#0f766e",title:"交通と通信"},hokuoki:{bank:JIDAI_BANK.hokuoki,color:"#0f766e",title:"北海道と沖縄"},josei:{bank:JIDAI_BANK.josei,color:"#0f766e",title:"女性の歴史"},shiseki:{bank:JIDAI_BANK.shiseki,color:"#0f766e",title:"史跡と世界遺産"}};
 function pickProblems(diff, total) {
   let pool = [];
   const targets = diff === "mix" ? Object.values(BANKS) : [BANKS[diff]];
@@ -519,7 +621,7 @@ function App(){
     setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
   };
   const progress=problem?(current/problems.length)*100:0;
-  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "okane", "emoji": "💰", "name": "お金と商業", "desc": "銭の歴史・市・金融（10問）"}, {"key": "kotsu", "emoji": "🚃", "name": "交通と通信", "desc": "駅・街道・航路・鉄道（10問）"}, {"key": "hokuoki", "emoji": "🗾", "name": "北海道と沖縄", "desc": "アイヌ・琉球の歴史（10問）"}, {"key": "josei", "emoji": "👩", "name": "女性の歴史", "desc": "女性の地位の移り変わり（10問）"}];
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "50問から出題"}, {"key": "okane", "emoji": "💰", "name": "お金と商業", "desc": "銭の歴史・市・金融（10問）"}, {"key": "kotsu", "emoji": "🚃", "name": "交通と通信", "desc": "駅・街道・航路・鉄道（10問）"}, {"key": "hokuoki", "emoji": "🗾", "name": "北海道と沖縄", "desc": "アイヌ・琉球の歴史（10問）"}, {"key": "josei", "emoji": "👩", "name": "女性の歴史", "desc": "女性の地位の移り変わり（10問）"}, {"key": "shiseki", "emoji": "🏯", "name": "史跡と世界遺産", "desc": "寺社・城・遺跡（10問）"}];
   if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
   if(mode==="setup")return(
     <div className="setup-wrap" style={{background:"#f5f3ff"}}>
