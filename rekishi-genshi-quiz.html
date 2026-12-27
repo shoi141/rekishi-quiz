@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>原始〜古墳クイズ</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+body{background:#f5f3ff;}
+.rika-root{min-height:100vh;background:#f5f3ff;padding:12px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.select-grid{display:flex;flex-direction:column;gap:8px;}
+.select-btn{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;text-align:left;font-family:inherit;}
+.select-btn.show-correct{background:#d1fae5;border-color:#10b981;color:#065f46;}
+.select-btn.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b;opacity:0.7;}
+.explanation-card{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:13px;color:#78350f;line-height:1.9;}
+.diff-btn-row{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.diff-card-btn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;cursor:pointer;text-align:left;border:2px solid transparent;font-family:inherit;background:#f9fafb;}
+.diff-card-btn .diff-name{font-weight:900;font-size:15px;}
+.diff-card-btn .diff-desc{font-size:11px;color:#6b7280;margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function randomStars(n){return Array.from({length:n},()=>["⭐","🌟","✨"][randInt(0,2)]).join(" ");}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const JIDAI_BANK = {
+"jinbutsu": [
+[
+"3世紀、邪馬台国を治めた女王は？",
+"卑弥呼",
+[
+"推古天皇",
+"持統天皇",
+"光明皇后"
+],
+"中国の歴史書「魏志倭人伝」に記されている。まじないで国を治めたとされる。"
+],
+[
+"卑弥呼の死後、邪馬台国の女王になった少女は？",
+"壱与（台与）",
+[
+"推古天皇",
+"額田王",
+"光明皇后"
+],
+"魏志倭人伝によると、卑弥呼の死後に男の王が立つと国が乱れたため、13歳の壱与を女王にして治まった。"
+],
+[
+"卑弥呼が魏の皇帝から授かった称号は？",
+"親魏倭王",
+[
+"漢委奴国王",
+"征夷大将軍",
+"日本国王"
+],
+"239年に魏に使いを送り、「親魏倭王」の称号と金印、銅鏡などを授かった。「漢委奴国王」は奴国の王の金印。"
+],
+[
+"卑弥呼はどのような方法で国を治めたとされる？",
+"まじない（占い）",
+[
+"鉄砲の軍隊",
+"律令という法律",
+"仏教の教え"
+],
+"魏志倭人伝には、卑弥呼は神に仕えてまじないを行い、人々を従えたと書かれている。"
+],
+[
+"1877年に大森貝塚（東京都）を発見したアメリカ人は？",
+"モース",
+[
+"ナウマン",
+"シーボルト",
+"クラーク"
+],
+"動物学者モースが汽車の窓から貝塚を見つけ、日本で初めて科学的な発掘調査を行った。"
+],
+[
+"群馬県の岩宿遺跡で打製石器を見つけ、日本にも旧石器時代があったことを明らかにした人物は？",
+"相沢忠洋",
+[
+"モース",
+"伊能忠敬",
+"新井白石"
+],
+"相沢忠洋が関東ローム層（火山灰の地層）から打製石器を発見した。"
+],
+[
+"埼玉県の稲荷山古墳から出土した鉄剣に名前が刻まれていた大王は？",
+"ワカタケル大王",
+[
+"卑弥呼",
+"聖徳太子",
+"天智天皇"
+],
+"熊本県の江田船山古墳の鉄刀にも同じ名前が刻まれ、ヤマト王権の力が関東から九州まで及んでいたことがわかる。雄略天皇と考えられている。"
+],
+[
+"5世紀に中国の南朝へ使いを送った、讃・珍・済・興・武の5人の王をまとめて何という？",
+"倭の五王",
+[
+"奴国王",
+"親魏倭王",
+"日本国王"
+],
+"中国の歴史書「宋書」倭国伝に記されている。最後の武はワカタケル大王と考えられている。"
+],
+[
+"朝鮮半島などから日本に移り住み、漢字や機織り、須恵器の技術などを伝えた人々は？",
+"渡来人",
+[
+"遣唐使",
+"防人",
+"蝦夷"
+],
+"渡来人は土木技術や鉄器づくりなども伝え、ヤマト王権で記録や財政の仕事も担った。"
+],
+[
+"日本最大の古墳・大仙古墳（大阪府堺市）は、だれの墓と伝えられている？",
+"仁徳天皇",
+[
+"聖徳太子",
+"天武天皇",
+"推古天皇"
+],
+"大仙古墳は仁徳天皇陵とも呼ばれる前方後円墳。2019年に百舌鳥・古市古墳群として世界文化遺産になった。"
+]
+],
+"dekigoto": [
+[
+"旧石器時代の人々が使った、石を打ち欠いてつくった道具は？",
+"打製石器",
+[
+"磨製石器",
+"石包丁",
+"青銅器"
+],
+"旧石器時代は打製石器でナウマンゾウなどの大型動物を狩った。縄文時代には石をみがいた磨製石器も使われた。"
+],
+[
+"縄文時代に、食べ物を煮たり蓄えたりするためにつくられた土器は？",
+"縄文土器",
+[
+"弥生土器",
+"須恵器",
+"埴輪"
+],
+"縄目の文様がついたものが多く、厚手で黒っぽい色をしている。"
+],
+[
+"縄文時代の人々が、豊かな実りやまじないのためにつくったとされる土の人形は？",
+"土偶",
+[
+"埴輪",
+"銅鐸",
+"勾玉"
+],
+"女性をかたどったものが多い。古墳に並べられた埴輪とまちがえないようにしよう。"
+],
+[
+"縄文時代の人々が、貝殻や食べ物の残りを捨てた場所の跡は？",
+"貝塚",
+[
+"古墳",
+"環濠",
+"高床倉庫"
+],
+"貝塚からは土器や骨なども見つかり、当時のくらしがわかる。"
+],
+[
+"縄文時代の終わりごろに大陸から伝わり、弥生時代に広まったものは？",
+"稲作（米づくり）",
+[
+"鉄砲",
+"仏教",
+"かな文字"
+],
+"稲作が広まると、人々は水田の近くにむらをつくって定住するようになった。"
+],
+[
+"弥生時代に、稲の穂をつみとるのに使われた石器は？",
+"石包丁",
+[
+"打製石器",
+"土偶",
+"銅鐸"
+],
+"半月形の石器で、ひもを通す穴があいている。"
+],
+[
+"弥生時代に、収穫した稲を湿気やネズミから守るためにつくられた建物は？",
+"高床倉庫",
+[
+"竪穴住居",
+"寝殿造",
+"書院造"
+],
+"床を高くして風通しをよくし、柱に「ねずみ返し」をつけた。"
+],
+[
+"弥生時代につくられ、祭りに使われたと考えられているつりがね形の青銅器は？",
+"銅鐸",
+[
+"土偶",
+"埴輪",
+"勾玉"
+],
+"表面に脱穀や狩りのようすが描かれたものもある。青銅器は主に祭りの道具として使われた。"
+],
+[
+"「弥生土器」の名前のもとになった、この土器が最初に見つかった場所は？",
+"東京都の弥生町",
+[
+"佐賀県の吉野ヶ里",
+"静岡県の登呂",
+"青森県の三内丸山"
+],
+"1884年に東京の本郷弥生町（今の文京区）で見つかった。縄文土器よりうすくてかたく、赤褐色。"
+],
+[
+"57年、後漢の皇帝から金印を授けられた、北九州にあった国は？",
+"奴国",
+[
+"邪馬台国",
+"伊都国",
+"狗奴国"
+],
+"「後漢書」東夷伝に記されている。江戸時代に福岡県の志賀島で「漢委奴国王」と刻まれた金印が見つかった。"
+],
+[
+"邪馬台国や卑弥呼のことが記されている中国の歴史書は？",
+"魏志倭人伝",
+[
+"漢書地理志",
+"後漢書東夷伝",
+"宋書倭国伝"
+],
+"漢書地理志は100あまりの国、後漢書東夷伝は奴国の金印、宋書倭国伝は倭の五王について記している。"
+],
+[
+"紀元前1世紀ごろ、倭（日本）が100あまりの国に分かれていたと記す中国の歴史書は？",
+"漢書地理志",
+[
+"魏志倭人伝",
+"宋書倭国伝",
+"日本書紀"
+],
+"「楽浪郡の海のかなたに倭人がいて、100あまりの国に分かれている」と書かれている。"
+],
+[
+"古墳の上やまわりに並べられた、土でつくった焼き物は？",
+"埴輪",
+[
+"土偶",
+"銅鐸",
+"須恵器"
+],
+"円筒形のもののほか、人・馬・家などの形をしたものがある。"
+],
+[
+"円と四角を組み合わせた、日本独特の形の古墳は？",
+"前方後円墳",
+[
+"円墳",
+"方墳",
+"八角墳"
+],
+"大仙古墳など大きな古墳の多くが前方後円墳。ヤマト王権の広がりとともに各地につくられた。"
+],
+[
+"渡来人が伝えた、のぼりがまを使って高温で焼く、灰色のかたい土器は？",
+"須恵器",
+[
+"縄文土器",
+"弥生土器",
+"土師器"
+],
+"土師器は弥生土器の流れをくむ赤褐色の素焼きの土器。"
+]
+],
+"nyushi": [
+[
+"次のできごとを古い順に並べたものは？\nア　卑弥呼が魏に使いを送る\nイ　奴国の王が後漢から金印を授かる\nウ　倭王武が宋に手紙を送る",
+"イ→ア→ウ",
+[
+"ウ→ア→イ",
+"ア→ウ→イ",
+"ウ→イ→ア"
+],
+"古い順に、イ 奴国の王が後漢から金印を授かる（57年）→ア 卑弥呼が魏に使いを送る（239年）→ウ 倭王武が宋に手紙を送る（478年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　稲作が広まり、むらどうしの争いが起こる\nイ　打製石器でナウマンゾウなどを狩る\nウ　各地に前方後円墳がつくられる",
+"イ→ア→ウ",
+[
+"ア→イ→ウ",
+"ウ→ア→イ",
+"イ→ウ→ア"
+],
+"古い順に、イ 打製石器でナウマンゾウなどを狩る（旧石器時代）→ア 稲作が広まり、むらどうしの争いが起こる（弥生時代）→ウ 各地に前方後円墳がつくられる（古墳時代）。"
+],
+[
+"次の時代を古い順に並べたものは？\nア　古墳時代\nイ　縄文時代\nウ　弥生時代",
+"イ→ウ→ア",
+[
+"ウ→ア→イ",
+"イ→ア→ウ",
+"ア→イ→ウ"
+],
+"古い順に、イ 縄文時代（約1万数千年前〜）→ウ 弥生時代（紀元前4世紀ごろ〜）→ア 古墳時代（3世紀後半〜）。"
+],
+[
+"次のものがつくられ始めた順に並べたものは？\nア　埴輪\nイ　土偶\nウ　銅鐸",
+"イ→ウ→ア",
+[
+"ウ→ア→イ",
+"ア→イ→ウ",
+"ア→ウ→イ"
+],
+"古い順に、イ 土偶（縄文時代）→ウ 銅鐸（弥生時代）→ア 埴輪（古墳時代）。"
+],
+[
+"次の遺跡が示す時代を古い順に並べたものは？\nア　三内丸山遺跡の大集落\nイ　岩宿遺跡の打製石器\nウ　吉野ヶ里遺跡の環濠集落",
+"イ→ア→ウ",
+[
+"ウ→イ→ア",
+"ア→イ→ウ",
+"ウ→ア→イ"
+],
+"古い順に、イ 岩宿遺跡の打製石器（旧石器時代）→ア 三内丸山遺跡の大集落（縄文時代）→ウ 吉野ヶ里遺跡の環濠集落（弥生時代）。"
+],
+[
+"次の史料（要約）に書かれている女王はだれ？\n「倭の国は、もとは男子を王としていたが、国が乱れ、何年も争いが続いた。そこで一人の女子を王に立てた。」",
+"卑弥呼",
+[
+"推古天皇",
+"持統天皇",
+"壱与"
+],
+"「魏志倭人伝」の一部。卑弥呼が王に立てられたいきさつが書かれている。壱与は卑弥呼の死後の女王。"
+],
+[
+"次の史料（要約）がのっている中国の歴史書は？\n「楽浪郡の海のかなたに倭人がいて、100あまりの国に分かれている。定期的に貢ぎ物を持ってくる。」",
+"漢書地理志",
+[
+"魏志倭人伝",
+"後漢書東夷伝",
+"宋書倭国伝"
+],
+"紀元前1世紀ごろの日本のようすを記した、日本について書かれた最も古い記録の一つ。"
+],
+[
+"次の史料（要約）に出てくる「印」とされる金印が見つかった場所は？\n「57年、倭の奴国が貢ぎ物を持ってあいさつに来た。光武帝は印を授けた。」",
+"福岡県の志賀島",
+[
+"佐賀県の吉野ヶ里",
+"奈良県の飛鳥",
+"大阪府の堺"
+],
+"「後漢書」東夷伝の一部。1784年、志賀島で「漢委奴国王」と刻まれた金印が見つかった。"
+],
+[
+"次の史料（要約）は倭王武が中国に送った手紙です。送った相手の国は？\n「昔から祖先は自らよろいやかぶとを身につけ、山や川をこえて休むひまもなく戦い、東は55国、西は66国を従えた。」",
+"宋",
+[
+"魏",
+"隋",
+"唐"
+],
+"478年に倭王武が宋（中国の南朝）の皇帝に送った手紙で、「宋書」倭国伝にのっている。"
+],
+[
+"米づくりが広まった結果、起こったこととして正しいものは？",
+"蓄えをめぐって争いが起き、身分の差が生まれた",
+[
+"人々が移動しながら狩りをするようになった",
+"貴族が寝殿造の屋敷に住むようになった",
+"武士が地頭として置かれた"
+],
+"米を蓄えられるようになると、土地や水、蓄えをめぐる争いが起こり、むらをまとめる指導者（王）が現れた。"
+],
+[
+"吉野ヶ里遺跡で、集落のまわりが深い堀やさくで囲まれていたのはなぜ？",
+"ほかのむらとの争いに備えるため",
+[
+"洪水から田を守るため",
+"外国の使いを迎えるため",
+"古墳をつくる場所を示すため"
+],
+"このような集落を環濠集落という。物見やぐらの跡も見つかっている。"
+],
+[
+"巨大な前方後円墳が近畿地方を中心に各地につくられたことから、どんなことがわかる？",
+"ヤマト王権の力が各地に広がった",
+[
+"各地の豪族がばらばらに独立していった",
+"仏教が全国に広まった",
+"中国の皇帝が日本を直接治めた"
+],
+"同じ形の古墳が各地にあることから、地方の豪族がヤマト王権に従っていたと考えられている。"
+],
+[
+"約1万年前に氷河時代が終わり、気候が暖かくなった結果、起こったことは？",
+"海面が上がり、日本列島が大陸から離れた",
+[
+"稲作が始まった",
+"前方後円墳がつくられた",
+"鉄器が伝わった"
+],
+"日本列島がほぼ今の形になり、縄文時代が始まった。"
+],
+[
+"縄文時代に土器が使われるようになって、できるようになったことは？",
+"食べ物を煮て食べたり、蓄えたりすること",
+[
+"米を水田でつくること",
+"鉄で武器をつくること",
+"文字で記録すること"
+],
+"土器で木の実を煮てあくをぬいたり、貝を煮たりできるようになった。"
+],
+[
+"渡来人が日本にやってきたことによる影響として正しいものは？",
+"漢字や機織り、須恵器などの技術が伝わった",
+[
+"鉄砲やキリスト教が伝わった",
+"稲作がおこなわれなくなった",
+"古墳がつくられなくなった"
+],
+"渡来人の技術や知識は、ヤマト王権の政治や産業を大きく発展させた。"
+]
+]
+};
+</script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const STORAGE_KEY = "genshi_best";
+const QUIZ_KEY = "rv_genshi";
+const Q_OPTIONS = [5, 10, 20, 40];
+const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
+const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#92400e",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#92400e",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#92400e",title:"入試形式"}};
+function pickProblems(diff, total) {
+  let pool = [];
+  const targets = diff === "mix" ? Object.values(BANKS) : [BANKS[diff]];
+  targets.forEach(({ bank, color, title }) => {
+    bank.forEach(([q, ans, wrongs, exp]) => {
+      const opts = shuffle([ans, ...wrongs.slice(0,3)]);
+      pool.push({ color, title, question:q, options:opts, answer:opts.indexOf(ans),
+        explanation:`【正解】${ans}\n${exp}` });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(total, pool.length));
+}
+function SelectAnswer({problem,checked,userAnswer,onAnswer}){
+  return(<div className="select-grid">{problem.options.map((opt,i)=>{
+    let cls="select-btn";
+    if(checked){if(i===problem.answer)cls+=" show-correct";else if(i===userAnswer)cls+=" wrong";}
+    return(<button key={i} className={cls} onClick={()=>!checked&&onAnswer(i)}>
+      <span style={{color:"#6b7280",marginRight:"8px",fontWeight:"normal"}}>{"①②③④"[i]}</span>{opt}
+    </button>);
+  })}</div>);
+}
+function App(){
+  const [mode,setMode]=useState("setup");
+  const [reviewBank,setReviewBank]=useState([]);
+  const [diff,setDiff]=useState("mix");
+  const [totalQ,setTotalQ]=useState(10);
+  const [problems,setProblems]=useState([]);
+  const [current,setCurrent]=useState(0);
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [checked,setChecked]=useState(false);
+  const [userAnswer,setUserAnswer]=useState(null);
+  const [celeb,setCeleb]=useState(false);
+  const [isCorrect,setIsCorrect]=useState(false);
+  useEffect(()=>{
+    try{const s=localStorage.getItem("genshi_best");if(s)setBest(parseInt(s)||0);}catch(_){}
+    setReviewBank(JSON.parse(localStorage.getItem("rv_genshi")||'[]'));
+  },[]);
+  const saveBest=v=>{try{localStorage.setItem("genshi_best",String(v));}catch(_){}};
+  const startReview=()=>{
+    const bank=JSON.parse(localStorage.getItem("rv_genshi")||'[]');
+    setReviewBank(bank);
+    if(bank.length===0){setMode("setup");return;}
+    const r=bank.map(p=>{const c=p.options[p.answer];const opts=shuffle([...p.options]);return{...p,options:opts,answer:opts.indexOf(c)};});
+    setProblems(r);setCurrent(0);setScore(0);setStreak(0);setChecked(false);setUserAnswer(null);setCeleb(false);setMode("review");
+  };
+  const startQuiz=()=>{
+    setProblems(pickProblems(diff,totalQ));setCurrent(0);setScore(0);setStreak(0);
+    setChecked(false);setUserAnswer(null);setCeleb(false);setMode("quiz");
+  };
+  const problem=problems[current]||null;
+  const handleAnswer=ans=>{
+    if(checked)return;
+    setUserAnswer(ans);setChecked(true);
+    const ok=ans===problem.answer;setIsCorrect(ok);
+    if(ok){
+      setScore(s=>s+1);const ns=streak+1;setStreak(ns);
+      if(ns>best){setBest(ns);saveBest(ns);}
+      setCeleb(true);setTimeout(()=>setCeleb(false),1800);
+      try{const b=JSON.parse(localStorage.getItem("rv_genshi")||'[]');const id=problem.title+'|'+problem.question;const i=b.findIndex(x=>x._id===id);if(i>=0){b[i].ok=(b[i].ok||0)+1;if(b[i].ok>=5)b.splice(i,1);localStorage.setItem("rv_genshi",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }else{
+      setStreak(0);
+      try{const b=JSON.parse(localStorage.getItem("rv_genshi")||'[]');const id=problem.title+'|'+problem.question;if(!b.find(x=>x._id===id)){const s={...problem,_id:id,ok:0};b.push(s);localStorage.setItem("rv_genshi",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }
+  };
+  const nextQuestion=()=>{
+    const _end=current+1>=problems.length;
+    if(_end&&mode==="review"){const b=JSON.parse(localStorage.getItem("rv_genshi")||'[]');setReviewBank([...b]);if(b.length>0){startReview();}else{setMode("graduated");}return;}
+    if(_end){setMode("result");return;}
+    setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
+  };
+  const progress=problem?(current/problems.length)*100:0;
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
+  if(mode==="setup")return(
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+      <div className="setup-card">
+        <div style={{textAlign:"center",marginBottom:"12px",fontSize:"12px"}}>
+          <a href="https://shoi141.github.io/rekishi-quiz/" style={{color:"#adb5bd",textDecoration:"none"}}>← 歴史トップ</a>
+          {"　|　"}
+          <a href="https://shoi141.github.io/quiz-portal/" style={{color:"#adb5bd",textDecoration:"none"}}>🏠 教科トップ</a>
+        </div>
+        <div className="setup-emoji">🦴</div>
+        <h1 className="setup-title" style={{color:"#4c1d95"}}>原始〜古墳クイズ</h1>
+        <p className="setup-sub">旧石器・縄文・弥生・古墳時代を覚えよう！</p>
+        <div style={{marginBottom:"16px"}}>
+          <button onClick={()=>{if(reviewBank.length>0)startReview();}} style={{width:"100%",padding:"14px 16px",borderRadius:"14px",cursor:reviewBank.length>0?"pointer":"default",border:reviewBank.length>0?"2px solid #ef4444":"2px solid #e5e7eb",background:reviewBank.length>0?"#fef2f2":"#f9fafb",display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"inherit",opacity:reviewBank.length===0?0.45:1}}>
+            <div style={{textAlign:"left"}}><div style={{fontWeight:"900",fontSize:"15px",color:reviewBank.length>0?"#b91c1c":"#374151"}}>📚 復習モード</div>{reviewBank.length>0&&<div style={{fontSize:"11px",color:"#ef4444",marginTop:"2px"}}>タップして今すぐ開始！</div>}</div>
+            <span style={{background:reviewBank.length>0?"#ef4444":"#d1d5db",color:"#fff",borderRadius:"99px",padding:"4px 12px",fontSize:"13px",fontWeight:"bold"}}>{reviewBank.length>0?reviewBank.length+"問":"なし"}</span>
+          </button>
+          {reviewBank.length===0&&<div style={{fontSize:"11px",color:"#9ca3af",textAlign:"center",marginTop:"4px"}}>間違えた問題が溜まるとここで復習できます</div>}
+        </div>
+        {best>0&&<div className="best-badge" style={{background:"#ede9fe",border:"1.5px solid #7c3aed",color:"#4c1d95"}}>🏆 最高連続記録：<strong>{best}問</strong></div>}
+        <div className="qcount-section">分野を選ぶ</div>
+        <div className="diff-btn-row">
+          {DIFF_OPTIONS.map(d=>(
+            <button key={d.key} className="diff-card-btn" style={{background:diff===d.key?"#ede9fe":"#f9fafb",border:diff===d.key?"2px solid #7c3aed":"2px solid #e5e7eb",boxShadow:diff===d.key?"0 3px 0 #7c3aed":"none"}} onClick={()=>setDiff(d.key)}>
+              <span style={{fontSize:"22px"}}>{d.emoji}</span>
+              <div><div className="diff-name" style={{color:diff===d.key?"#4c1d95":"#1f2937"}}>{d.name}</div><div className="diff-desc">{d.desc}</div></div>
+              {diff===d.key&&<span style={{marginLeft:"auto",fontSize:"18px"}}>✅</span>}
+            </button>
+          ))}
+        </div>
+        <div className="qcount-section">何問やる？</div>
+        <div className="qcount-grid">
+          {Q_OPTIONS.map(n=>(<button key={n} className="qcount-btn" style={{border:totalQ===n?"2px solid #7c3aed":"2px solid #dee2e6",background:totalQ===n?"#7c3aed":"#f8f9fa",color:totalQ===n?"#fff":"#495057",boxShadow:totalQ===n?"0 3px 0 #4c1d95":"none"}} onClick={()=>setTotalQ(n)}>{n===Q_OPTIONS[Q_OPTIONS.length-1]?"全"+n:n}問</button>))}
+        </div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>スタート！ 🚀</button>
+      </div>
+    </div>
+  );
+  if(mode==="result"){
+    const pct=Math.round((score/problems.length)*100);
+    return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card">
+      <div className="setup-emoji">{pct===100?"🏆":pct>=70?"🎉":"💪"}</div>
+      <h2 className="setup-title" style={{color:"#4c1d95"}}> おわり！</h2>
+      <p className="result-score">{problems.length}問中 <span className="result-big" style={{color:"#7c3aed"}}>{score}</span> 問正解</p>
+      <div className="pct-bar-bg" style={{background:"#ede9fe"}}><div className="pct-bar-fill" style={{background:BTN,width:`${pct}%`}}/></div>
+      <p className="pct-text">{pct}%</p>
+      <div className="streak-result-row">
+        <div className="streak-result-box"><div className="streak-result-label">この回の最高連続</div><div className="streak-result-val" style={{color:"#ef4444"}}>🔥 {streak}問</div></div>
+        <div className="streak-result-box"><div className="streak-result-label">歴代最高連続</div><div className="streak-result-val" style={{color:"#f59f00"}}>🏆 {best}問</div></div>
+      </div>
+      <div style={{display:"flex",gap:"8px",marginTop:"16px"}}>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>もう一度</button>
+        <button className="start-btn" style={{background:"#868e96",color:"#fff",boxShadow:"0 4px 0 #495057"}} onClick={()=>setMode("setup")}>設定へ</button>
+      </div>
+      {reviewBank.length>0&&<button className="start-btn" style={{background:"linear-gradient(135deg,#ef4444,#dc2626)",color:"#fff",boxShadow:"0 4px 0 #991b1b",marginTop:"8px",width:"100%"}} onClick={startReview}>続けて復習する 📚 ({reviewBank.length}問)</button>}
+    </div></div>);
+  }
+  if(!problem)return null;
+  return(
+    <div className="rika-root">
+      {celeb&&(<div className="celeb-overlay"><div className="celeb-box">
+        <div className="celeb-emoji">🎉</div>
+        <div className="celeb-text" style={{color:"#4c1d95"}} >せいかい！</div>
+        <div className="celeb-stars">{randomStars(5)}</div>
+        {streak>=3&&<div className="celeb-streak" style={{background:"#7c3aed"}} >🔥 {streak}れんぞく！</div>}
+        {streak===best&&streak>1&&<div className="celeb-streak" style={{background:"#f59f00",marginTop:"6px"}}>🏆 新記録！</div>}
+      </div></div>)}
+      <div className="quiz-header">
+        <button className="back-btn" onClick={()=>setMode("setup")}>← もどる</button>
+        <span className="q-label">Q{current+1}<span className="q-total">/{problems.length}</span></span>
+        <span className="streak-badge">🔥{streak}</span>
+      </div>
+      <div className="progress-bar-bg"><div className="progress-fill" style={{background:problem.color,width:`${progress}%`}}/></div>
+      <div className="problem-card" style={{borderTop:`5px solid ${problem.color}`}}>
+        <div style={{fontWeight:"900",fontSize:"12px",color:problem.color,marginBottom:"8px"}}>{problem.title}</div>
+        <div style={{fontSize:"16px",fontWeight:"bold",lineHeight:"1.8",marginBottom:"14px",whiteSpace:"pre-line"}}>{problem.question}</div>
+        <SelectAnswer problem={problem} checked={checked} userAnswer={userAnswer} onAnswer={handleAnswer}/>
+      </div>
+      {checked&&(<>
+        <div style={{textAlign:"center",fontSize:"18px",fontWeight:"900",color:isCorrect?"#10b981":"#ef4444"}}>{isCorrect?"⭕ 正解！":"❌ 不正解"}</div>
+        <div className="explanation-card">
+          <div style={{fontWeight:"900",marginBottom:"4px",fontSize:"12px",color:"#92400e"}}>💡 解説</div>
+          {problem.explanation.split("\n").map((line,i)=><div key={i}>{line}</div>)}
+        </div>
+        <button className="next-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={nextQuestion}>{current+1>=problems.length?"結果を見る 🎉":"つぎへ →"}</button>
+      </>)}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

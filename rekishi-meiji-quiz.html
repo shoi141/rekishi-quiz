@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>明治〜大正クイズ</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+body{background:#f5f3ff;}
+.rika-root{min-height:100vh;background:#f5f3ff;padding:12px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.select-grid{display:flex;flex-direction:column;gap:8px;}
+.select-btn{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;text-align:left;font-family:inherit;}
+.select-btn.show-correct{background:#d1fae5;border-color:#10b981;color:#065f46;}
+.select-btn.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b;opacity:0.7;}
+.explanation-card{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:13px;color:#78350f;line-height:1.9;}
+.diff-btn-row{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.diff-card-btn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;cursor:pointer;text-align:left;border:2px solid transparent;font-family:inherit;background:#f9fafb;}
+.diff-card-btn .diff-name{font-weight:900;font-size:15px;}
+.diff-card-btn .diff-desc{font-size:11px;color:#6b7280;margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function randomStars(n){return Array.from({length:n},()=>["⭐","🌟","✨"][randInt(0,2)]).join(" ");}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const JIDAI_BANK = {
+"jinbutsu": [
+[
+"薩摩藩出身で明治維新に活躍し、1877年に西南戦争を起こした人物は？",
+"西郷隆盛",
+[
+"大久保利通",
+"木戸孝允",
+"板垣退助"
+],
+"征韓論をめぐって政府を去り、鹿児島の士族らにおされて兵をあげたが敗れた。"
+],
+[
+"土佐藩出身で、薩摩藩と長州藩の同盟（薩長同盟）の仲立ちをした人物は？",
+"坂本龍馬",
+[
+"勝海舟",
+"西郷隆盛",
+"高杉晋作"
+],
+"1866年、対立していた薩摩藩と長州藩を結びつけ、倒幕の流れをつくった。"
+],
+[
+"1867年、政権を朝廷に返す大政奉還を行った江戸幕府最後の将軍は？",
+"徳川慶喜",
+[
+"徳川家茂",
+"徳川家定",
+"徳川吉宗"
+],
+"15代将軍。大政奉還によって約260年続いた江戸幕府が終わった。"
+],
+[
+"立憲改進党をつくり、東京専門学校（今の早稲田大学）を創設した人物は？",
+"大隈重信",
+[
+"板垣退助",
+"伊藤博文",
+"福沢諭吉"
+],
+"板垣退助は自由党をつくった。のちに大隈は日本で初めての政党内閣をつくった。"
+],
+[
+"日露戦争の日本海海戦で、ロシアのバルチック艦隊を破った司令長官は？",
+"東郷平八郎",
+[
+"乃木希典",
+"山本五十六",
+"小村寿太郎"
+],
+"1905年の日本海海戦で勝利した。乃木希典は旅順の攻撃を指揮した陸軍の大将。"
+],
+[
+"日露戦争に出征した弟を思い、「君死にたまふことなかれ」を発表した歌人は？",
+"与謝野晶子",
+[
+"樋口一葉",
+"平塚らいてう",
+"津田梅子"
+],
+"歌集「みだれ髪」でも知られる。"
+],
+[
+"足尾銅山の鉱毒問題を帝国議会でうったえ、天皇に直訴しようとした人物は？",
+"田中正造",
+[
+"板垣退助",
+"渋沢栄一",
+"野口英世"
+],
+"栃木県選出の衆議院議員。渡良瀬川流域の農民のために一生をささげた。"
+],
+[
+"1918年、初めての本格的な政党内閣をつくり、「平民宰相」と呼ばれた首相は？",
+"原敬",
+[
+"伊藤博文",
+"大隈重信",
+"犬養毅"
+],
+"爵位を持たない衆議院議員だったため平民宰相と呼ばれた。米騒動のあとに首相となった。"
+],
+[
+"民本主義を唱え、大正デモクラシーの考え方を広めた学者は？",
+"吉野作造",
+[
+"福沢諭吉",
+"中江兆民",
+"板垣退助"
+],
+"国民の意見を政治に反映させることを主張し、普通選挙の実現をうったえた。"
+],
+[
+"「元始、女性は実に太陽であった」と宣言し、女性の地位の向上を目指したのは？",
+"平塚らいてう",
+[
+"与謝野晶子",
+"津田梅子",
+"樋口一葉"
+],
+"1911年に雑誌「青鞜」を発刊した。のちに新婦人協会をつくり、女性の政治参加を求めた。"
+]
+],
+"dekigoto": [
+[
+"1869年、大名が治めていた土地（版）と人民（籍）を天皇に返させた改革は？",
+"版籍奉還",
+[
+"廃藩置県",
+"大政奉還",
+"地租改正"
+],
+"大名はそのまま知藩事として藩を治めたため、改革は不十分だった。"
+],
+[
+"1871年、藩を廃止して府と県を置いた改革は？",
+"廃藩置県",
+[
+"版籍奉還",
+"大政奉還",
+"地租改正"
+],
+"政府が任命した府知事・県令を送り、中央集権の国家のしくみができた。"
+],
+[
+"土地の値段（地価）の3％を、土地の持ち主が現金で納めるようにした改革は？",
+"地租改正",
+[
+"版籍奉還",
+"学制",
+"徴兵令"
+],
+"1873年に始まった。負担が重く各地で反対一揆が起こり、1877年に2.5％に引き下げられた。"
+],
+[
+"1873年、満20歳以上の男子に兵役の義務を課した法令は？",
+"徴兵令",
+[
+"学制",
+"地租改正",
+"治安維持法"
+],
+"国民による軍隊をつくるための法令。働き手をとられる農民の反対もあった。"
+],
+[
+"1872年、群馬県につくられた官営の製糸工場は？",
+"富岡製糸場",
+[
+"八幡製鉄所",
+"鹿鳴館",
+"大阪紡績会社"
+],
+"フランスの技術を取り入れた。2014年に世界文化遺産になった。"
+],
+[
+"明治政府がかかげた、経済を発展させて国を豊かにし、強い軍隊をもつという方針は？",
+"富国強兵",
+[
+"殖産興業",
+"文明開化",
+"尊王攘夷"
+],
+"殖産興業は、官営工場などで産業をさかんにする政策。"
+],
+[
+"明治時代の初め、西洋の文化や生活様式が取り入れられ、人々のくらしが変わったことを何という？",
+"文明開化",
+[
+"殖産興業",
+"富国強兵",
+"国風文化"
+],
+"れんがづくりの建物、ガス灯、洋服、牛なべなどが都市を中心に広まった。"
+],
+[
+"日清戦争の賠償金の一部も使ってつくられ、1901年に操業を始めた官営の製鉄所は？",
+"八幡製鉄所",
+[
+"富岡製糸場",
+"足尾銅山",
+"釜石鉱山"
+],
+"福岡県につくられた。日本の重工業発展の出発点となった。"
+],
+[
+"1890年の第1回衆議院議員選挙で、選挙権をもっていたのはどんな人？",
+"直接国税15円以上を納める満25歳以上の男子",
+[
+"満25歳以上のすべての男子",
+"満20歳以上のすべての男女",
+"直接国税3円以上を納める満20歳以上の男女"
+],
+"有権者は人口の約1.1％にすぎなかった。"
+],
+[
+"大日本帝国憲法で、主権をもっていたのはだれ？",
+"天皇",
+[
+"国民",
+"内閣総理大臣",
+"帝国議会"
+],
+"1889年に発布。軍隊の指揮や条約を結ぶことも天皇の権限とされた。日本国憲法では国民主権。"
+],
+[
+"帝国議会は二院制でした。衆議院と、もう一つの議院は？",
+"貴族院",
+[
+"参議院",
+"元老院",
+"枢密院"
+],
+"貴族院は皇族・華族や天皇が任命した議員で構成され、選挙はなかった。"
+],
+[
+"1918年、米の値段が急に上がり、富山県から全国に広がった騒動は？",
+"米騒動",
+[
+"打ちこわし",
+"日比谷焼き打ち事件",
+"秩父事件"
+],
+"シベリア出兵を見こした米の買い占めで米の値段が上がった。"
+],
+[
+"1923年9月1日に起こり、東京や横浜に大きな被害をもたらした地震は？",
+"関東大震災",
+[
+"阪神・淡路大震災",
+"濃尾地震",
+"東日本大震災"
+],
+"火災による被害が大きかった。9月1日は今「防災の日」になっている。"
+],
+[
+"1925年、満25歳以上のすべての男子に選挙権をあたえた法律は？",
+"普通選挙法",
+[
+"治安維持法",
+"徴兵令",
+"国家総動員法"
+],
+"納税額による制限がなくなった。女性にはまだ選挙権がなかった。"
+],
+[
+"普通選挙法と同じ1925年に定められ、社会主義の運動などを取りしまった法律は？",
+"治安維持法",
+[
+"普通選挙法",
+"徴兵令",
+"国家総動員法"
+],
+"天皇中心の国のしくみを変えようとする運動を取りしまった。のちに取りしまりの対象が広げられた。"
+]
+],
+"nyushi": [
+[
+"次のできごとを古い順に並べたものは？\nア　廃藩置県\nイ　版籍奉還\nウ　大日本帝国憲法の発布",
+"イ→ア→ウ",
+[
+"ア→ウ→イ",
+"イ→ウ→ア",
+"ウ→イ→ア"
+],
+"古い順に、イ 版籍奉還（1869年）→ア 廃藩置県（1871年）→ウ 大日本帝国憲法の発布（1889年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　西南戦争が起こる\nイ　国会開設の勅諭が出される\nウ　民撰議院設立の建白書が出される",
+"ウ→ア→イ",
+[
+"イ→ア→ウ",
+"ウ→イ→ア",
+"ア→ウ→イ"
+],
+"古い順に、ウ 民撰議院設立の建白書が出される（1874年）→ア 西南戦争が起こる（1877年）→イ 国会開設の勅諭が出される（1881年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　日露戦争\nイ　韓国併合\nウ　日清戦争",
+"ウ→ア→イ",
+[
+"ア→ウ→イ",
+"イ→ア→ウ",
+"ウ→イ→ア"
+],
+"古い順に、ウ 日清戦争（1894〜95年）→ア 日露戦争（1904〜05年）→イ 韓国併合（1910年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　米騒動が起こる\nイ　関東大震災が起こる\nウ　第一次世界大戦が始まる",
+"ウ→ア→イ",
+[
+"ア→イ→ウ",
+"ア→ウ→イ",
+"ウ→イ→ア"
+],
+"古い順に、ウ 第一次世界大戦が始まる（1914年）→ア 米騒動が起こる（1918年）→イ 関東大震災が起こる（1923年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　大政奉還\nイ　五箇条の御誓文\nウ　薩長同盟",
+"ウ→ア→イ",
+[
+"ア→ウ→イ",
+"イ→ア→ウ",
+"イ→ウ→ア"
+],
+"古い順に、ウ 薩長同盟（1866年）→ア 大政奉還（1867年10月）→イ 五箇条の御誓文（1868年）。"
+],
+[
+"次の史料（一部）は何？\n「一、広く会議を興し、万機公論に決すべし」\n「一、上下心を一にして、さかんに経綸を行うべし」",
+"五箇条の御誓文",
+[
+"大日本帝国憲法",
+"武家諸法度",
+"教育勅語"
+],
+"1868年、明治天皇が神にちかう形で示した新しい政治の方針。"
+],
+[
+"次の言葉で始まる本は？\n「天は人の上に人を造らず、人の下に人を造らずと言えり。」",
+"学問のすゝめ",
+[
+"解体新書",
+"民約訳解",
+"吾輩は猫である"
+],
+"福沢諭吉が書いた。人は生まれながらに平等で、学問によって差がつくと説いた。"
+],
+[
+"次の詩がよまれたのは、どの戦争のとき？\n「あゝをとうとよ、君を泣く、君死にたまふことなかれ」",
+"日露戦争",
+[
+"日清戦争",
+"第一次世界大戦",
+"太平洋戦争"
+],
+"1904年、与謝野晶子が旅順の戦いに加わった弟を思ってよんだ。"
+],
+[
+"次の宣言を出した団体は？\n「人の世に熱あれ、人間に光あれ。」",
+"全国水平社",
+[
+"青鞜社",
+"新婦人協会",
+"立憲政友会"
+],
+"1922年、差別に苦しんできた人々が、自らの力で差別をなくそうと結成した。"
+],
+[
+"地租改正で、税を米ではなく現金で納めさせたのはなぜ？",
+"豊作・不作に関係なく、政府の収入を安定させるため",
+[
+"農民の負担を大きく減らすため",
+"米の値段を上げるため",
+"武士に米を配るため"
+],
+"江戸時代の年貢は収穫高によって変わったが、地価にもとづく現金の税にして毎年の収入を一定にした。"
+],
+[
+"西南戦争で政府軍が勝った結果、起こったことは？",
+"武力による反乱が終わり、言論で政府に対抗する自由民権運動が中心になった",
+[
+"士族の特権が復活した",
+"江戸幕府が再び開かれた",
+"徴兵令が廃止された"
+],
+"徴兵令による軍隊が士族に勝ち、政府への批判は議会の開設を求める運動へと変わった。"
+],
+[
+"第一次世界大戦中、日本が好景気（大戦景気）になったのはなぜ？",
+"ヨーロッパやアジアへの輸出が大きくふえたから",
+[
+"日本が主な戦場になったから",
+"関税自主権を失ったから",
+"外国との貿易をやめたから"
+],
+"ヨーロッパの国々が戦争で輸出できなくなったため、日本の工業製品の輸出がのびた。"
+],
+[
+"米騒動の結果、起こったことは？",
+"内閣がたおれ、原敬による本格的な政党内閣ができた",
+[
+"普通選挙法が廃止された",
+"大日本帝国憲法が発布された",
+"地租改正が行われた"
+],
+"軍隊まで出動した米騒動の責任をとって寺内正毅内閣が退陣した。"
+],
+[
+"殖産興業の政策で、富岡製糸場がつくられたのはなぜ？",
+"生糸の品質を高め、輸出をふやすため",
+[
+"外国人の住む地域をつくるため",
+"軍艦をつくるため",
+"米をたくわえるため"
+],
+"生糸は当時の日本の最も重要な輸出品だった。"
+],
+[
+"自由民権運動が高まった結果、起こったことは？",
+"政府が1890年に国会を開くことを約束した",
+[
+"すぐに普通選挙が実現した",
+"版籍奉還が行われた",
+"天皇が政治から退いた"
+],
+"1881年に国会開設の勅諭が出され、板垣退助は自由党、大隈重信は立憲改進党をつくった。"
+]
+]
+};
+</script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const STORAGE_KEY = "meiji_best";
+const QUIZ_KEY = "rv_meiji";
+const Q_OPTIONS = [5, 10, 20, 40];
+const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
+const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#0891b2",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#0891b2",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#0891b2",title:"入試形式"}};
+function pickProblems(diff, total) {
+  let pool = [];
+  const targets = diff === "mix" ? Object.values(BANKS) : [BANKS[diff]];
+  targets.forEach(({ bank, color, title }) => {
+    bank.forEach(([q, ans, wrongs, exp]) => {
+      const opts = shuffle([ans, ...wrongs.slice(0,3)]);
+      pool.push({ color, title, question:q, options:opts, answer:opts.indexOf(ans),
+        explanation:`【正解】${ans}\n${exp}` });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(total, pool.length));
+}
+function SelectAnswer({problem,checked,userAnswer,onAnswer}){
+  return(<div className="select-grid">{problem.options.map((opt,i)=>{
+    let cls="select-btn";
+    if(checked){if(i===problem.answer)cls+=" show-correct";else if(i===userAnswer)cls+=" wrong";}
+    return(<button key={i} className={cls} onClick={()=>!checked&&onAnswer(i)}>
+      <span style={{color:"#6b7280",marginRight:"8px",fontWeight:"normal"}}>{"①②③④"[i]}</span>{opt}
+    </button>);
+  })}</div>);
+}
+function App(){
+  const [mode,setMode]=useState("setup");
+  const [reviewBank,setReviewBank]=useState([]);
+  const [diff,setDiff]=useState("mix");
+  const [totalQ,setTotalQ]=useState(10);
+  const [problems,setProblems]=useState([]);
+  const [current,setCurrent]=useState(0);
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [checked,setChecked]=useState(false);
+  const [userAnswer,setUserAnswer]=useState(null);
+  const [celeb,setCeleb]=useState(false);
+  const [isCorrect,setIsCorrect]=useState(false);
+  useEffect(()=>{
+    try{const s=localStorage.getItem("meiji_best");if(s)setBest(parseInt(s)||0);}catch(_){}
+    setReviewBank(JSON.parse(localStorage.getItem("rv_meiji")||'[]'));
+  },[]);
+  const saveBest=v=>{try{localStorage.setItem("meiji_best",String(v));}catch(_){}};
+  const startReview=()=>{
+    const bank=JSON.parse(localStorage.getItem("rv_meiji")||'[]');
+    setReviewBank(bank);
+    if(bank.length===0){setMode("setup");return;}
+    const r=bank.map(p=>{const c=p.options[p.answer];const opts=shuffle([...p.options]);return{...p,options:opts,answer:opts.indexOf(c)};});
+    setProblems(r);setCurrent(0);setScore(0);setStreak(0);setChecked(false);setUserAnswer(null);setCeleb(false);setMode("review");
+  };
+  const startQuiz=()=>{
+    setProblems(pickProblems(diff,totalQ));setCurrent(0);setScore(0);setStreak(0);
+    setChecked(false);setUserAnswer(null);setCeleb(false);setMode("quiz");
+  };
+  const problem=problems[current]||null;
+  const handleAnswer=ans=>{
+    if(checked)return;
+    setUserAnswer(ans);setChecked(true);
+    const ok=ans===problem.answer;setIsCorrect(ok);
+    if(ok){
+      setScore(s=>s+1);const ns=streak+1;setStreak(ns);
+      if(ns>best){setBest(ns);saveBest(ns);}
+      setCeleb(true);setTimeout(()=>setCeleb(false),1800);
+      try{const b=JSON.parse(localStorage.getItem("rv_meiji")||'[]');const id=problem.title+'|'+problem.question;const i=b.findIndex(x=>x._id===id);if(i>=0){b[i].ok=(b[i].ok||0)+1;if(b[i].ok>=5)b.splice(i,1);localStorage.setItem("rv_meiji",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }else{
+      setStreak(0);
+      try{const b=JSON.parse(localStorage.getItem("rv_meiji")||'[]');const id=problem.title+'|'+problem.question;if(!b.find(x=>x._id===id)){const s={...problem,_id:id,ok:0};b.push(s);localStorage.setItem("rv_meiji",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }
+  };
+  const nextQuestion=()=>{
+    const _end=current+1>=problems.length;
+    if(_end&&mode==="review"){const b=JSON.parse(localStorage.getItem("rv_meiji")||'[]');setReviewBank([...b]);if(b.length>0){startReview();}else{setMode("graduated");}return;}
+    if(_end){setMode("result");return;}
+    setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
+  };
+  const progress=problem?(current/problems.length)*100:0;
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
+  if(mode==="setup")return(
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+      <div className="setup-card">
+        <div style={{textAlign:"center",marginBottom:"12px",fontSize:"12px"}}>
+          <a href="https://shoi141.github.io/rekishi-quiz/" style={{color:"#adb5bd",textDecoration:"none"}}>← 歴史トップ</a>
+          {"　|　"}
+          <a href="https://shoi141.github.io/quiz-portal/" style={{color:"#adb5bd",textDecoration:"none"}}>🏠 教科トップ</a>
+        </div>
+        <div className="setup-emoji">🎌</div>
+        <h1 className="setup-title" style={{color:"#4c1d95"}}>明治〜大正クイズ</h1>
+        <p className="setup-sub">近代国家づくりと大正デモクラシーを覚えよう！</p>
+        <div style={{marginBottom:"16px"}}>
+          <button onClick={()=>{if(reviewBank.length>0)startReview();}} style={{width:"100%",padding:"14px 16px",borderRadius:"14px",cursor:reviewBank.length>0?"pointer":"default",border:reviewBank.length>0?"2px solid #ef4444":"2px solid #e5e7eb",background:reviewBank.length>0?"#fef2f2":"#f9fafb",display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"inherit",opacity:reviewBank.length===0?0.45:1}}>
+            <div style={{textAlign:"left"}}><div style={{fontWeight:"900",fontSize:"15px",color:reviewBank.length>0?"#b91c1c":"#374151"}}>📚 復習モード</div>{reviewBank.length>0&&<div style={{fontSize:"11px",color:"#ef4444",marginTop:"2px"}}>タップして今すぐ開始！</div>}</div>
+            <span style={{background:reviewBank.length>0?"#ef4444":"#d1d5db",color:"#fff",borderRadius:"99px",padding:"4px 12px",fontSize:"13px",fontWeight:"bold"}}>{reviewBank.length>0?reviewBank.length+"問":"なし"}</span>
+          </button>
+          {reviewBank.length===0&&<div style={{fontSize:"11px",color:"#9ca3af",textAlign:"center",marginTop:"4px"}}>間違えた問題が溜まるとここで復習できます</div>}
+        </div>
+        {best>0&&<div className="best-badge" style={{background:"#ede9fe",border:"1.5px solid #7c3aed",color:"#4c1d95"}}>🏆 最高連続記録：<strong>{best}問</strong></div>}
+        <div className="qcount-section">分野を選ぶ</div>
+        <div className="diff-btn-row">
+          {DIFF_OPTIONS.map(d=>(
+            <button key={d.key} className="diff-card-btn" style={{background:diff===d.key?"#ede9fe":"#f9fafb",border:diff===d.key?"2px solid #7c3aed":"2px solid #e5e7eb",boxShadow:diff===d.key?"0 3px 0 #7c3aed":"none"}} onClick={()=>setDiff(d.key)}>
+              <span style={{fontSize:"22px"}}>{d.emoji}</span>
+              <div><div className="diff-name" style={{color:diff===d.key?"#4c1d95":"#1f2937"}}>{d.name}</div><div className="diff-desc">{d.desc}</div></div>
+              {diff===d.key&&<span style={{marginLeft:"auto",fontSize:"18px"}}>✅</span>}
+            </button>
+          ))}
+        </div>
+        <div className="qcount-section">何問やる？</div>
+        <div className="qcount-grid">
+          {Q_OPTIONS.map(n=>(<button key={n} className="qcount-btn" style={{border:totalQ===n?"2px solid #7c3aed":"2px solid #dee2e6",background:totalQ===n?"#7c3aed":"#f8f9fa",color:totalQ===n?"#fff":"#495057",boxShadow:totalQ===n?"0 3px 0 #4c1d95":"none"}} onClick={()=>setTotalQ(n)}>{n===Q_OPTIONS[Q_OPTIONS.length-1]?"全"+n:n}問</button>))}
+        </div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>スタート！ 🚀</button>
+      </div>
+    </div>
+  );
+  if(mode==="result"){
+    const pct=Math.round((score/problems.length)*100);
+    return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card">
+      <div className="setup-emoji">{pct===100?"🏆":pct>=70?"🎉":"💪"}</div>
+      <h2 className="setup-title" style={{color:"#4c1d95"}}> おわり！</h2>
+      <p className="result-score">{problems.length}問中 <span className="result-big" style={{color:"#7c3aed"}}>{score}</span> 問正解</p>
+      <div className="pct-bar-bg" style={{background:"#ede9fe"}}><div className="pct-bar-fill" style={{background:BTN,width:`${pct}%`}}/></div>
+      <p className="pct-text">{pct}%</p>
+      <div className="streak-result-row">
+        <div className="streak-result-box"><div className="streak-result-label">この回の最高連続</div><div className="streak-result-val" style={{color:"#ef4444"}}>🔥 {streak}問</div></div>
+        <div className="streak-result-box"><div className="streak-result-label">歴代最高連続</div><div className="streak-result-val" style={{color:"#f59f00"}}>🏆 {best}問</div></div>
+      </div>
+      <div style={{display:"flex",gap:"8px",marginTop:"16px"}}>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>もう一度</button>
+        <button className="start-btn" style={{background:"#868e96",color:"#fff",boxShadow:"0 4px 0 #495057"}} onClick={()=>setMode("setup")}>設定へ</button>
+      </div>
+      {reviewBank.length>0&&<button className="start-btn" style={{background:"linear-gradient(135deg,#ef4444,#dc2626)",color:"#fff",boxShadow:"0 4px 0 #991b1b",marginTop:"8px",width:"100%"}} onClick={startReview}>続けて復習する 📚 ({reviewBank.length}問)</button>}
+    </div></div>);
+  }
+  if(!problem)return null;
+  return(
+    <div className="rika-root">
+      {celeb&&(<div className="celeb-overlay"><div className="celeb-box">
+        <div className="celeb-emoji">🎉</div>
+        <div className="celeb-text" style={{color:"#4c1d95"}} >せいかい！</div>
+        <div className="celeb-stars">{randomStars(5)}</div>
+        {streak>=3&&<div className="celeb-streak" style={{background:"#7c3aed"}} >🔥 {streak}れんぞく！</div>}
+        {streak===best&&streak>1&&<div className="celeb-streak" style={{background:"#f59f00",marginTop:"6px"}}>🏆 新記録！</div>}
+      </div></div>)}
+      <div className="quiz-header">
+        <button className="back-btn" onClick={()=>setMode("setup")}>← もどる</button>
+        <span className="q-label">Q{current+1}<span className="q-total">/{problems.length}</span></span>
+        <span className="streak-badge">🔥{streak}</span>
+      </div>
+      <div className="progress-bar-bg"><div className="progress-fill" style={{background:problem.color,width:`${progress}%`}}/></div>
+      <div className="problem-card" style={{borderTop:`5px solid ${problem.color}`}}>
+        <div style={{fontWeight:"900",fontSize:"12px",color:problem.color,marginBottom:"8px"}}>{problem.title}</div>
+        <div style={{fontSize:"16px",fontWeight:"bold",lineHeight:"1.8",marginBottom:"14px",whiteSpace:"pre-line"}}>{problem.question}</div>
+        <SelectAnswer problem={problem} checked={checked} userAnswer={userAnswer} onAnswer={handleAnswer}/>
+      </div>
+      {checked&&(<>
+        <div style={{textAlign:"center",fontSize:"18px",fontWeight:"900",color:isCorrect?"#10b981":"#ef4444"}}>{isCorrect?"⭕ 正解！":"❌ 不正解"}</div>
+        <div className="explanation-card">
+          <div style={{fontWeight:"900",marginBottom:"4px",fontSize:"12px",color:"#92400e"}}>💡 解説</div>
+          {problem.explanation.split("\n").map((line,i)=><div key={i}>{line}</div>)}
+        </div>
+        <button className="next-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={nextQuestion}>{current+1>=problems.length?"結果を見る 🎉":"つぎへ →"}</button>
+      </>)}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

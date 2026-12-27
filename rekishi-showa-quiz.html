@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>昭和〜現代クイズ</title>
+<link rel="stylesheet" href="common.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+body{background:#f5f3ff;}
+.rika-root{min-height:100vh;background:#f5f3ff;padding:12px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.select-grid{display:flex;flex-direction:column;gap:8px;}
+.select-btn{width:100%;padding:13px 16px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:bold;text-align:left;font-family:inherit;}
+.select-btn.show-correct{background:#d1fae5;border-color:#10b981;color:#065f46;}
+.select-btn.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b;opacity:0.7;}
+.explanation-card{background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px 14px;font-size:13px;color:#78350f;line-height:1.9;}
+.diff-btn-row{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.diff-card-btn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;cursor:pointer;text-align:left;border:2px solid transparent;font-family:inherit;background:#f9fafb;}
+.diff-card-btn .diff-name{font-weight:900;font-size:15px;}
+.diff-card-btn .diff-desc{font-size:11px;color:#6b7280;margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function randomStars(n){return Array.from({length:n},()=>["⭐","🌟","✨"][randInt(0,2)]).join(" ");}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const JIDAI_BANK = {
+"jinbutsu": [
+[
+"1932年の五・一五事件で、海軍の青年将校らに暗殺された首相は？",
+"犬養毅",
+[
+"原敬",
+"浜口雄幸",
+"東条英機"
+],
+"この事件で政党内閣の時代が終わり、軍部の力が強まった。"
+],
+[
+"太平洋戦争が始まったとき（1941年）の首相は？",
+"東条英機",
+[
+"近衛文麿",
+"犬養毅",
+"吉田茂"
+],
+"陸軍大臣から首相になった。戦後、極東国際軍事裁判で裁かれた。"
+],
+[
+"日中戦争が始まったときの首相で、のちに大政翼賛会をつくったのは？",
+"近衛文麿",
+[
+"東条英機",
+"犬養毅",
+"吉田茂"
+],
+"1940年、政党が解散して大政翼賛会にまとめられた。"
+],
+[
+"1951年、サンフランシスコ平和条約に調印した首相は？",
+"吉田茂",
+[
+"鳩山一郎",
+"佐藤栄作",
+"田中角栄"
+],
+"同じ日に日米安全保障条約にも調印した。"
+],
+[
+"1956年、日ソ共同宣言に調印し、日本の国際連合加盟を実現させた首相は？",
+"鳩山一郎",
+[
+"吉田茂",
+"岸信介",
+"池田勇人"
+],
+"ソ連との国交が回復し、ソ連が反対しなくなったため国連に加盟できた。"
+],
+[
+"1960年、日米安全保障条約を改定し、大規模な反対運動が起きたときの首相は？",
+"岸信介",
+[
+"吉田茂",
+"池田勇人",
+"佐藤栄作"
+],
+"安保闘争と呼ばれる反対運動が起き、条約成立後に内閣は退陣した。"
+],
+[
+"「所得倍増計画」をかかげ、高度経済成長を進めた首相は？",
+"池田勇人",
+[
+"岸信介",
+"佐藤栄作",
+"田中角栄"
+],
+"1960年に、10年間で国民の所得を2倍にする計画を発表した。"
+],
+[
+"非核三原則を表明し、1972年に沖縄の返還を実現した首相は？",
+"佐藤栄作",
+[
+"吉田茂",
+"田中角栄",
+"中曽根康弘"
+],
+"1974年にノーベル平和賞を受賞した。"
+],
+[
+"1949年、日本人で初めてノーベル賞（物理学賞）を受賞した人物は？",
+"湯川秀樹",
+[
+"野口英世",
+"北里柴三郎",
+"川端康成"
+],
+"中間子理論で受賞し、戦後の人々に希望をあたえた。"
+],
+[
+"1968年、日本人で初めてノーベル文学賞を受賞した作家は？",
+"川端康成",
+[
+"夏目漱石",
+"大江健三郎",
+"芥川龍之介"
+],
+"「伊豆の踊子」「雪国」などの作品で知られる。"
+]
+],
+"dekigoto": [
+[
+"1932年、海軍の青年将校らが首相官邸などをおそった事件は？",
+"五・一五事件",
+[
+"二・二六事件",
+"満州事変",
+"盧溝橋事件"
+],
+"犬養毅首相が暗殺された。"
+],
+[
+"1936年、陸軍の青年将校らが大臣などを殺傷し、東京の中心部を占拠した事件は？",
+"二・二六事件",
+[
+"五・一五事件",
+"満州事変",
+"盧溝橋事件"
+],
+"反乱はしずめられたが、その後、軍部の政治への発言力がさらに強まった。"
+],
+[
+"1933年、満州国が認められなかったことから日本が脱退した国際組織は？",
+"国際連盟",
+[
+"国際連合",
+"国際通貨基金",
+"東南アジア諸国連合"
+],
+"日本は国際的に孤立していった。"
+],
+[
+"1938年、議会の承認なしに国民や物資を戦争に動員できるようにした法律は？",
+"国家総動員法",
+[
+"治安維持法",
+"普通選挙法",
+"徴兵令"
+],
+"日中戦争が長引くなかで定められた。"
+],
+[
+"太平洋戦争中、空襲をさけるため、都市の小学生が地方に集団で移ったことを何という？",
+"学童疎開",
+[
+"配給",
+"勤労動員",
+"学徒出陣"
+],
+"1944年から本格的に行われた。学徒出陣は大学生などが兵士として戦場に送られたこと。"
+],
+[
+"戦後、地主の土地を国が買い上げ、小作人に安く売りわたした改革は？",
+"農地改革",
+[
+"地租改正",
+"財閥解体",
+"太閤検地"
+],
+"その結果、自分の土地を耕す自作農が大きくふえた。"
+],
+[
+"戦後、日本の経済を支配してきた三井・三菱などの大企業グループを解体した改革は？",
+"財閥解体",
+[
+"農地改革",
+"地租改正",
+"殖産興業"
+],
+"GHQの指令で行われた、経済の民主化の一つ。"
+],
+[
+"1945年の選挙法の改正で、選挙権があたえられたのはどんな人？",
+"満20歳以上の男女",
+[
+"満25歳以上の男子",
+"満18歳以上の男女",
+"満25歳以上の男女"
+],
+"女性が初めて選挙権を得た。翌1946年の選挙で39人の女性議員が誕生した。2016年からは満18歳以上。"
+],
+[
+"日本国憲法の三つの基本原則は、国民主権・基本的人権の尊重と、あと一つは何？",
+"平和主義",
+[
+"天皇主権",
+"三権分立",
+"地方自治"
+],
+"第9条で戦争の放棄と戦力を持たないことを定めている。"
+],
+[
+"1950年に始まった朝鮮戦争で、アメリカ軍が日本で大量の物資を買ったことによる好景気は？",
+"特需景気",
+[
+"大戦景気",
+"バブル経済",
+"高度経済成長"
+],
+"日本の経済が戦後の混乱から立ち直るきっかけになった。"
+],
+[
+"1950年代半ばから1973年ごろまで続いた、日本の経済の急速な発展を何という？",
+"高度経済成長",
+[
+"大戦景気",
+"特需景気",
+"バブル経済"
+],
+"1968年には日本の国民総生産（GNP）が資本主義国でアメリカに次ぐ第2位になった。"
+],
+[
+"1964年の東京オリンピックに合わせて開通した新幹線は？",
+"東海道新幹線",
+[
+"山陽新幹線",
+"東北新幹線",
+"九州新幹線"
+],
+"東京〜新大阪の間を結んだ。同じ年に首都高速道路の一部なども整備された。"
+],
+[
+"1973年、高度経済成長が終わるきっかけとなったできごとは？",
+"石油危機（オイルショック）",
+[
+"バブル経済の崩壊",
+"関東大震災",
+"世界恐慌"
+],
+"中東の戦争をきっかけに石油の値段が急に上がり、物価も大きく上がった。"
+],
+[
+"1950年代後半に広まり、「三種の神器」と呼ばれた電化製品の組み合わせは？",
+"白黒テレビ・電気洗濯機・電気冷蔵庫",
+[
+"カラーテレビ・クーラー・自動車",
+"パソコン・携帯電話・デジタルカメラ",
+"ラジオ・電話・自転車"
+],
+"1960年代後半には、カラーテレビ・クーラー・自動車が「3C（新三種の神器）」と呼ばれた。"
+],
+[
+"熊本県の水俣湾の周辺で、工場の廃水にふくまれる有機水銀によって起こった公害病は？",
+"水俣病",
+[
+"イタイイタイ病",
+"四日市ぜんそく",
+"新潟水俣病"
+],
+"四大公害病の一つ。イタイイタイ病は富山県、四日市ぜんそくは三重県、新潟水俣病は新潟県で起こった。"
+]
+],
+"nyushi": [
+[
+"次のできごとを古い順に並べたものは？\nア　二・二六事件\nイ　五・一五事件\nウ　満州事変",
+"ウ→イ→ア",
+[
+"ウ→ア→イ",
+"イ→ウ→ア",
+"イ→ア→ウ"
+],
+"古い順に、ウ 満州事変（1931年）→イ 五・一五事件（1932年）→ア 二・二六事件（1936年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　日中戦争が始まる\nイ　太平洋戦争が始まる\nウ　日本が国際連盟を脱退する",
+"ウ→ア→イ",
+[
+"ウ→イ→ア",
+"イ→ア→ウ",
+"ア→イ→ウ"
+],
+"古い順に、ウ 日本が国際連盟を脱退する（1933年）→ア 日中戦争が始まる（1937年）→イ 太平洋戦争が始まる（1941年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　サンフランシスコ平和条約の調印\nイ　日本国憲法の施行\nウ　国際連合への加盟",
+"イ→ア→ウ",
+[
+"ウ→イ→ア",
+"イ→ウ→ア",
+"ウ→ア→イ"
+],
+"古い順に、イ 日本国憲法の施行（1947年）→ア サンフランシスコ平和条約の調印（1951年）→ウ 国際連合への加盟（1956年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　沖縄が日本に返還される\nイ　東京オリンピックが開かれる\nウ　石油危機が起こる",
+"イ→ア→ウ",
+[
+"ア→イ→ウ",
+"ウ→ア→イ",
+"ウ→イ→ア"
+],
+"古い順に、イ 東京オリンピックが開かれる（1964年）→ア 沖縄が日本に返還される（1972年）→ウ 石油危機が起こる（1973年）。"
+],
+[
+"次のできごとを古い順に並べたものは？\nア　阪神・淡路大震災\nイ　東日本大震災\nウ　日韓基本条約の調印",
+"ウ→ア→イ",
+[
+"ア→イ→ウ",
+"イ→ウ→ア",
+"ア→ウ→イ"
+],
+"古い順に、ウ 日韓基本条約の調印（1965年）→ア 阪神・淡路大震災（1995年）→イ 東日本大震災（2011年）。"
+],
+[
+"次の日本国憲法の条文（一部）は、三つの基本原則のうちどれをもっともよく表している？\n「日本国民は、正義と秩序を基調とする国際平和を誠実に希求し、国権の発動たる戦争と、武力による威嚇又は武力の行使は、国際紛争を解決する手段としては、永久にこれを放棄する。」",
+"平和主義",
+[
+"国民主権",
+"基本的人権の尊重",
+"三権分立"
+],
+"日本国憲法第9条。戦争の放棄、戦力を持たないこと、交戦権を認めないことを定めている。"
+],
+[
+"次の宣言（一部）を日本が受け入れたのは何年？\n「われらは日本国政府が、ただちに全日本国軍隊の無条件降伏を宣言し……ることを要求する。」",
+"1945年",
+[
+"1941年",
+"1951年",
+"1937年"
+],
+"ポツダム宣言。日本は1945年8月14日に受け入れを決め、8月15日に天皇がラジオで国民に伝えた。"
+],
+[
+"次の方針を表明した首相は？\n「核兵器を持たず、つくらず、持ちこませず」",
+"佐藤栄作",
+[
+"吉田茂",
+"岸信介",
+"田中角栄"
+],
+"非核三原則。佐藤栄作はのちにノーベル平和賞を受賞した。"
+],
+[
+"次の日本国憲法の条文で、（　）にあてはまる言葉は？\n「天皇は、日本国の（　）であり日本国民統合の（　）であつて、この地位は、主権の存する日本国民の総意に基く。」",
+"象徴",
+[
+"元首",
+"主権者",
+"統治者"
+],
+"日本国憲法第1条。大日本帝国憲法では天皇が主権をもっていたが、日本国憲法では国民主権となった。"
+],
+[
+"1929年に始まった世界恐慌が日本にあたえた影響として正しいものは？",
+"深刻な不景気になり、満州に勢力をのばそうとする動きが強まった",
+[
+"高度経済成長が始まった",
+"日本が国際連盟の常任理事国になった",
+"農地改革が行われた"
+],
+"昭和恐慌と呼ばれる不景気で農村も苦しみ、軍部は満州への進出で解決しようとした。"
+],
+[
+"リットン調査団の報告をもとに、国際連盟が満州国を認めなかった結果、日本はどうした？",
+"国際連盟を脱退した",
+[
+"満州を中国に返した",
+"国際連合に加盟した",
+"アメリカと同盟を結んだ"
+],
+"1933年に脱退を通告し、国際社会から孤立していった。"
+],
+[
+"農地改革が行われた結果、どうなった？",
+"自作農が大きくふえた",
+[
+"小作人がふえた",
+"地主の力が強まった",
+"米づくりが禁止された"
+],
+"地主と小作人の関係がくずれ、農村の民主化が進んだ。"
+],
+[
+"朝鮮戦争が始まったことで、日本で起こったこととして正しいものは？",
+"特需で経済が回復し、警察予備隊がつくられた",
+[
+"日本が朝鮮を併合した",
+"普通選挙法が廃止された",
+"財閥が復活した"
+],
+"警察予備隊は、のちに保安隊をへて自衛隊となった。"
+],
+[
+"日ソ共同宣言でソ連との国交が回復した結果、実現したことは？",
+"日本の国際連合への加盟",
+[
+"北方領土の全面返還",
+"沖縄の返還",
+"日米安全保障条約の廃止"
+],
+"国連の安全保障理事会で反対していたソ連が賛成にまわり、1956年に加盟した。北方領土問題は今も解決していない。"
+],
+[
+"高度経済成長の時期に起こった問題として正しいものは？",
+"工場の排煙や廃水による公害が各地で発生した",
+[
+"人口が大きく減った",
+"米騒動が全国に広がった",
+"外国との貿易が禁止された"
+],
+"四大公害病などが起こり、1967年に公害対策基本法、1971年に環境庁がつくられた。"
+]
+]
+};
+</script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const STORAGE_KEY = "showa_best";
+const QUIZ_KEY = "rv_showa";
+const Q_OPTIONS = [5, 10, 20, 40];
+const BTN = "linear-gradient(135deg,#7c3aed,#4c1d95)";
+const BANKS={jinbutsu:{bank:JIDAI_BANK.jinbutsu,color:"#2563eb",title:"人物"},dekigoto:{bank:JIDAI_BANK.dekigoto,color:"#2563eb",title:"できごと・しくみ"},nyushi:{bank:JIDAI_BANK.nyushi,color:"#2563eb",title:"入試形式"}};
+function pickProblems(diff, total) {
+  let pool = [];
+  const targets = diff === "mix" ? Object.values(BANKS) : [BANKS[diff]];
+  targets.forEach(({ bank, color, title }) => {
+    bank.forEach(([q, ans, wrongs, exp]) => {
+      const opts = shuffle([ans, ...wrongs.slice(0,3)]);
+      pool.push({ color, title, question:q, options:opts, answer:opts.indexOf(ans),
+        explanation:`【正解】${ans}\n${exp}` });
+    });
+  });
+  return shuffle(pool).slice(0, Math.min(total, pool.length));
+}
+function SelectAnswer({problem,checked,userAnswer,onAnswer}){
+  return(<div className="select-grid">{problem.options.map((opt,i)=>{
+    let cls="select-btn";
+    if(checked){if(i===problem.answer)cls+=" show-correct";else if(i===userAnswer)cls+=" wrong";}
+    return(<button key={i} className={cls} onClick={()=>!checked&&onAnswer(i)}>
+      <span style={{color:"#6b7280",marginRight:"8px",fontWeight:"normal"}}>{"①②③④"[i]}</span>{opt}
+    </button>);
+  })}</div>);
+}
+function App(){
+  const [mode,setMode]=useState("setup");
+  const [reviewBank,setReviewBank]=useState([]);
+  const [diff,setDiff]=useState("mix");
+  const [totalQ,setTotalQ]=useState(10);
+  const [problems,setProblems]=useState([]);
+  const [current,setCurrent]=useState(0);
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [checked,setChecked]=useState(false);
+  const [userAnswer,setUserAnswer]=useState(null);
+  const [celeb,setCeleb]=useState(false);
+  const [isCorrect,setIsCorrect]=useState(false);
+  useEffect(()=>{
+    try{const s=localStorage.getItem("showa_best");if(s)setBest(parseInt(s)||0);}catch(_){}
+    setReviewBank(JSON.parse(localStorage.getItem("rv_showa")||'[]'));
+  },[]);
+  const saveBest=v=>{try{localStorage.setItem("showa_best",String(v));}catch(_){}};
+  const startReview=()=>{
+    const bank=JSON.parse(localStorage.getItem("rv_showa")||'[]');
+    setReviewBank(bank);
+    if(bank.length===0){setMode("setup");return;}
+    const r=bank.map(p=>{const c=p.options[p.answer];const opts=shuffle([...p.options]);return{...p,options:opts,answer:opts.indexOf(c)};});
+    setProblems(r);setCurrent(0);setScore(0);setStreak(0);setChecked(false);setUserAnswer(null);setCeleb(false);setMode("review");
+  };
+  const startQuiz=()=>{
+    setProblems(pickProblems(diff,totalQ));setCurrent(0);setScore(0);setStreak(0);
+    setChecked(false);setUserAnswer(null);setCeleb(false);setMode("quiz");
+  };
+  const problem=problems[current]||null;
+  const handleAnswer=ans=>{
+    if(checked)return;
+    setUserAnswer(ans);setChecked(true);
+    const ok=ans===problem.answer;setIsCorrect(ok);
+    if(ok){
+      setScore(s=>s+1);const ns=streak+1;setStreak(ns);
+      if(ns>best){setBest(ns);saveBest(ns);}
+      setCeleb(true);setTimeout(()=>setCeleb(false),1800);
+      try{const b=JSON.parse(localStorage.getItem("rv_showa")||'[]');const id=problem.title+'|'+problem.question;const i=b.findIndex(x=>x._id===id);if(i>=0){b[i].ok=(b[i].ok||0)+1;if(b[i].ok>=5)b.splice(i,1);localStorage.setItem("rv_showa",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }else{
+      setStreak(0);
+      try{const b=JSON.parse(localStorage.getItem("rv_showa")||'[]');const id=problem.title+'|'+problem.question;if(!b.find(x=>x._id===id)){const s={...problem,_id:id,ok:0};b.push(s);localStorage.setItem("rv_showa",JSON.stringify(b));}setReviewBank([...b]);}catch(_){}
+    }
+  };
+  const nextQuestion=()=>{
+    const _end=current+1>=problems.length;
+    if(_end&&mode==="review"){const b=JSON.parse(localStorage.getItem("rv_showa")||'[]');setReviewBank([...b]);if(b.length>0){startReview();}else{setMode("graduated");}return;}
+    if(_end){setMode("result");return;}
+    setCurrent(c=>c+1);setChecked(false);setUserAnswer(null);setCeleb(false);
+  };
+  const progress=problem?(current/problems.length)*100:0;
+  const DIFF_OPTIONS=[{"key": "mix", "emoji": "⭐", "name": "全部ミックス", "desc": "40問から出題"}, {"key": "jinbutsu", "emoji": "🧑", "name": "人物", "desc": "人物を覚えよう（10問）"}, {"key": "dekigoto", "emoji": "📜", "name": "できごと・しくみ", "desc": "できごとや制度・文化（15問）"}, {"key": "nyushi", "emoji": "🧩", "name": "入試形式", "desc": "並べ替え・史料・原因と結果（15問）"}];
+  if(mode==="graduated")return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card"><div className="setup-emoji">🎓</div><h2 className="setup-title" style={{color:"#4c1d95"}}> 復習バンク卒業！</h2><div style={{background:"#ede9fe",borderRadius:"14px",padding:"16px",marginBottom:"16px",fontSize:"13px",color:"#4c1d95",lineHeight:"1.8"}}>🌟 マスター達成！</div><button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={()=>setMode("setup")}>もどる</button></div></div>);
+  if(mode==="setup")return(
+    <div className="setup-wrap" style={{background:"#f5f3ff"}}>
+      <div className="setup-card">
+        <div style={{textAlign:"center",marginBottom:"12px",fontSize:"12px"}}>
+          <a href="https://shoi141.github.io/rekishi-quiz/" style={{color:"#adb5bd",textDecoration:"none"}}>← 歴史トップ</a>
+          {"　|　"}
+          <a href="https://shoi141.github.io/quiz-portal/" style={{color:"#adb5bd",textDecoration:"none"}}>🏠 教科トップ</a>
+        </div>
+        <div className="setup-emoji">🗾</div>
+        <h1 className="setup-title" style={{color:"#4c1d95"}}>昭和〜現代クイズ</h1>
+        <p className="setup-sub">戦争と戦後の日本を覚えよう！</p>
+        <div style={{marginBottom:"16px"}}>
+          <button onClick={()=>{if(reviewBank.length>0)startReview();}} style={{width:"100%",padding:"14px 16px",borderRadius:"14px",cursor:reviewBank.length>0?"pointer":"default",border:reviewBank.length>0?"2px solid #ef4444":"2px solid #e5e7eb",background:reviewBank.length>0?"#fef2f2":"#f9fafb",display:"flex",alignItems:"center",justifyContent:"space-between",fontFamily:"inherit",opacity:reviewBank.length===0?0.45:1}}>
+            <div style={{textAlign:"left"}}><div style={{fontWeight:"900",fontSize:"15px",color:reviewBank.length>0?"#b91c1c":"#374151"}}>📚 復習モード</div>{reviewBank.length>0&&<div style={{fontSize:"11px",color:"#ef4444",marginTop:"2px"}}>タップして今すぐ開始！</div>}</div>
+            <span style={{background:reviewBank.length>0?"#ef4444":"#d1d5db",color:"#fff",borderRadius:"99px",padding:"4px 12px",fontSize:"13px",fontWeight:"bold"}}>{reviewBank.length>0?reviewBank.length+"問":"なし"}</span>
+          </button>
+          {reviewBank.length===0&&<div style={{fontSize:"11px",color:"#9ca3af",textAlign:"center",marginTop:"4px"}}>間違えた問題が溜まるとここで復習できます</div>}
+        </div>
+        {best>0&&<div className="best-badge" style={{background:"#ede9fe",border:"1.5px solid #7c3aed",color:"#4c1d95"}}>🏆 最高連続記録：<strong>{best}問</strong></div>}
+        <div className="qcount-section">分野を選ぶ</div>
+        <div className="diff-btn-row">
+          {DIFF_OPTIONS.map(d=>(
+            <button key={d.key} className="diff-card-btn" style={{background:diff===d.key?"#ede9fe":"#f9fafb",border:diff===d.key?"2px solid #7c3aed":"2px solid #e5e7eb",boxShadow:diff===d.key?"0 3px 0 #7c3aed":"none"}} onClick={()=>setDiff(d.key)}>
+              <span style={{fontSize:"22px"}}>{d.emoji}</span>
+              <div><div className="diff-name" style={{color:diff===d.key?"#4c1d95":"#1f2937"}}>{d.name}</div><div className="diff-desc">{d.desc}</div></div>
+              {diff===d.key&&<span style={{marginLeft:"auto",fontSize:"18px"}}>✅</span>}
+            </button>
+          ))}
+        </div>
+        <div className="qcount-section">何問やる？</div>
+        <div className="qcount-grid">
+          {Q_OPTIONS.map(n=>(<button key={n} className="qcount-btn" style={{border:totalQ===n?"2px solid #7c3aed":"2px solid #dee2e6",background:totalQ===n?"#7c3aed":"#f8f9fa",color:totalQ===n?"#fff":"#495057",boxShadow:totalQ===n?"0 3px 0 #4c1d95":"none"}} onClick={()=>setTotalQ(n)}>{n===Q_OPTIONS[Q_OPTIONS.length-1]?"全"+n:n}問</button>))}
+        </div>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>スタート！ 🚀</button>
+      </div>
+    </div>
+  );
+  if(mode==="result"){
+    const pct=Math.round((score/problems.length)*100);
+    return(<div className="setup-wrap" style={{background:"#f5f3ff"}}><div className="setup-card">
+      <div className="setup-emoji">{pct===100?"🏆":pct>=70?"🎉":"💪"}</div>
+      <h2 className="setup-title" style={{color:"#4c1d95"}}> おわり！</h2>
+      <p className="result-score">{problems.length}問中 <span className="result-big" style={{color:"#7c3aed"}}>{score}</span> 問正解</p>
+      <div className="pct-bar-bg" style={{background:"#ede9fe"}}><div className="pct-bar-fill" style={{background:BTN,width:`${pct}%`}}/></div>
+      <p className="pct-text">{pct}%</p>
+      <div className="streak-result-row">
+        <div className="streak-result-box"><div className="streak-result-label">この回の最高連続</div><div className="streak-result-val" style={{color:"#ef4444"}}>🔥 {streak}問</div></div>
+        <div className="streak-result-box"><div className="streak-result-label">歴代最高連続</div><div className="streak-result-val" style={{color:"#f59f00"}}>🏆 {best}問</div></div>
+      </div>
+      <div style={{display:"flex",gap:"8px",marginTop:"16px"}}>
+        <button className="start-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={startQuiz}>もう一度</button>
+        <button className="start-btn" style={{background:"#868e96",color:"#fff",boxShadow:"0 4px 0 #495057"}} onClick={()=>setMode("setup")}>設定へ</button>
+      </div>
+      {reviewBank.length>0&&<button className="start-btn" style={{background:"linear-gradient(135deg,#ef4444,#dc2626)",color:"#fff",boxShadow:"0 4px 0 #991b1b",marginTop:"8px",width:"100%"}} onClick={startReview}>続けて復習する 📚 ({reviewBank.length}問)</button>}
+    </div></div>);
+  }
+  if(!problem)return null;
+  return(
+    <div className="rika-root">
+      {celeb&&(<div className="celeb-overlay"><div className="celeb-box">
+        <div className="celeb-emoji">🎉</div>
+        <div className="celeb-text" style={{color:"#4c1d95"}} >せいかい！</div>
+        <div className="celeb-stars">{randomStars(5)}</div>
+        {streak>=3&&<div className="celeb-streak" style={{background:"#7c3aed"}} >🔥 {streak}れんぞく！</div>}
+        {streak===best&&streak>1&&<div className="celeb-streak" style={{background:"#f59f00",marginTop:"6px"}}>🏆 新記録！</div>}
+      </div></div>)}
+      <div className="quiz-header">
+        <button className="back-btn" onClick={()=>setMode("setup")}>← もどる</button>
+        <span className="q-label">Q{current+1}<span className="q-total">/{problems.length}</span></span>
+        <span className="streak-badge">🔥{streak}</span>
+      </div>
+      <div className="progress-bar-bg"><div className="progress-fill" style={{background:problem.color,width:`${progress}%`}}/></div>
+      <div className="problem-card" style={{borderTop:`5px solid ${problem.color}`}}>
+        <div style={{fontWeight:"900",fontSize:"12px",color:problem.color,marginBottom:"8px"}}>{problem.title}</div>
+        <div style={{fontSize:"16px",fontWeight:"bold",lineHeight:"1.8",marginBottom:"14px",whiteSpace:"pre-line"}}>{problem.question}</div>
+        <SelectAnswer problem={problem} checked={checked} userAnswer={userAnswer} onAnswer={handleAnswer}/>
+      </div>
+      {checked&&(<>
+        <div style={{textAlign:"center",fontSize:"18px",fontWeight:"900",color:isCorrect?"#10b981":"#ef4444"}}>{isCorrect?"⭕ 正解！":"❌ 不正解"}</div>
+        <div className="explanation-card">
+          <div style={{fontWeight:"900",marginBottom:"4px",fontSize:"12px",color:"#92400e"}}>💡 解説</div>
+          {problem.explanation.split("\n").map((line,i)=><div key={i}>{line}</div>)}
+        </div>
+        <button className="next-btn" style={{background:BTN,color:"#fff",boxShadow:"0 4px 0 #4c1d95"}} onClick={nextQuestion}>{current+1>=problems.length?"結果を見る 🎉":"つぎへ →"}</button>
+      </>)}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
